@@ -1,0 +1,95 @@
+{
+  "root": "Desk",
+  "components": {
+    "Desk": {
+      "signature": "Desk(title: string, timeline: ClaimTimeline)",
+      "description": "Root. Desk(title, timeline)."
+    },
+    "ClaimTimeline": {
+      "signature": "ClaimTimeline(claims: {id: string, start: number, said: string, verdict: \"contradicted\" | \"supported\" | \"disputed\", fix: string}[])",
+      "description": "Every checked claim in video order. Clicking one seeks the video to it."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Desk": {
+        "$ref": "#/$defs/Desk"
+      },
+      "ClaimTimeline": {
+        "$ref": "#/$defs/ClaimTimeline"
+      }
+    },
+    "required": [
+      "Desk",
+      "ClaimTimeline"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Desk": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "timeline": {
+            "$ref": "#/$defs/ClaimTimeline"
+          }
+        },
+        "required": [
+          "title",
+          "timeline"
+        ],
+        "additionalProperties": false,
+        "description": "Root. Desk(title, timeline)."
+      },
+      "ClaimTimeline": {
+        "type": "object",
+        "properties": {
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "number"
+                },
+                "said": {
+                  "type": "string"
+                },
+                "verdict": {
+                  "type": "string",
+                  "enum": [
+                    "contradicted",
+                    "supported",
+                    "disputed"
+                  ]
+                },
+                "fix": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "start",
+                "said",
+                "verdict",
+                "fix"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "claims"
+        ],
+        "additionalProperties": false,
+        "description": "Every checked claim in video order. Clicking one seeks the video to it."
+      }
+    }
+  }
+}
