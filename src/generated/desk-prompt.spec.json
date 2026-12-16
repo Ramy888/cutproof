@@ -2,12 +2,16 @@
   "root": "Desk",
   "components": {
     "Desk": {
-      "signature": "Desk(title: string, timeline: ClaimTimeline)",
-      "description": "Root. Desk(title, timeline)."
+      "signature": "Desk(title: string, timeline: ClaimTimeline, receipts: Receipts)",
+      "description": "Root. Desk(title, timeline, receipts)."
     },
     "ClaimTimeline": {
-      "signature": "ClaimTimeline(claims: {id: string, start: number, said: string, verdict: \"contradicted\" | \"supported\" | \"disputed\", fix: string}[])",
-      "description": "Every checked claim in video order. Clicking one seeks the video to it."
+      "signature": "ClaimTimeline(claims: {id: string, start: number, said: string, verdict: \"contradicted\" | \"supported\" | \"disputed\", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[]}[])",
+      "description": "Every checked claim in video order, with its verdict and cited evidence. Clicking one seeks the video."
+    },
+    "Receipts": {
+      "signature": "Receipts(rows: {agent: string, provider: string, endpoint: string, cost: number, cached: boolean}[])",
+      "description": "Every paid tool call the agents made through Monid, with its cost."
     }
   },
   "schema": {
@@ -19,11 +23,15 @@
       },
       "ClaimTimeline": {
         "$ref": "#/$defs/ClaimTimeline"
+      },
+      "Receipts": {
+        "$ref": "#/$defs/Receipts"
       }
     },
     "required": [
       "Desk",
-      "ClaimTimeline"
+      "ClaimTimeline",
+      "Receipts"
     ],
     "additionalProperties": false,
     "$defs": {
@@ -35,14 +43,18 @@
           },
           "timeline": {
             "$ref": "#/$defs/ClaimTimeline"
+          },
+          "receipts": {
+            "$ref": "#/$defs/Receipts"
           }
         },
         "required": [
           "title",
-          "timeline"
+          "timeline",
+          "receipts"
         ],
         "additionalProperties": false,
-        "description": "Root. Desk(title, timeline)."
+        "description": "Root. Desk(title, timeline, receipts)."
       },
       "ClaimTimeline": {
         "type": "object",
@@ -69,8 +81,42 @@
                     "disputed"
                   ]
                 },
+                "reason": {
+                  "type": "string"
+                },
                 "fix": {
                   "type": "string"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "agent": {
+                        "type": "string"
+                      },
+                      "provider": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "quote": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "agent",
+                      "provider",
+                      "url",
+                      "title",
+                      "quote"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "required": [
@@ -78,7 +124,9 @@
                 "start",
                 "said",
                 "verdict",
-                "fix"
+                "reason",
+                "fix",
+                "evidence"
               ],
               "additionalProperties": false
             }
@@ -88,7 +136,48 @@
           "claims"
         ],
         "additionalProperties": false,
-        "description": "Every checked claim in video order. Clicking one seeks the video to it."
+        "description": "Every checked claim in video order, with its verdict and cited evidence. Clicking one seeks the video."
+      },
+      "Receipts": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "agent": {
+                  "type": "string"
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "endpoint": {
+                  "type": "string"
+                },
+                "cost": {
+                  "type": "number"
+                },
+                "cached": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "agent",
+                "provider",
+                "endpoint",
+                "cost",
+                "cached"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": false,
+        "description": "Every paid tool call the agents made through Monid, with its cost."
       }
     }
   }

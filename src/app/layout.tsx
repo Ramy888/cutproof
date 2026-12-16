@@ -9,8 +9,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "OpenUI",
-  description: "Managed OpenUI Cloud Chat with web and image search tools",
+  title: "CUTPROOF: a fact-check desk for video",
+  description: "Six agents check every claim in a video against cited sources; you approve each subtitle fix.",
 };
 
 export default function RootLayout({

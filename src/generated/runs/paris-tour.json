@@ -1,0 +1,508 @@
+{
+ "clip": "paris-tour",
+ "recordedAt": "2026-12-16T23:48:42.936Z",
+ "events": [
+  {
+   "at": 0,
+   "event": {
+    "type": "log",
+    "agent": "Ear",
+    "text": "Listening to the narration…"
+   }
+  },
+  {
+   "at": 2524,
+   "event": {
+    "type": "log",
+    "agent": "Architect",
+    "text": "Desk layout written and checked"
+   }
+  },
+  {
+   "at": 2524,
+   "event": {
+    "type": "program",
+    "program": "root = Desk(\"paris-tour.mp4\", timeline, receipts)\n\nclaims = Query(\"list_claims\", {}, {\"rows\":[]})\nreceiptsData = Query(\"list_receipts\", {}, {\"rows\":[]})\n\ntimeline = ClaimTimeline(claims.rows)\nreceipts = Receipts(receiptsData.rows)"
+   }
+  },
+  {
+   "at": 4033,
+   "event": {
+    "type": "log",
+    "agent": "Ear",
+    "text": "5 sentences"
+   }
+  },
+  {
+   "at": 4033,
+   "event": {
+    "type": "transcript",
+    "sentences": [
+     {
+      "start": 0.02,
+      "end": 1.79,
+      "text": "Welcome to a quick tour of Paris."
+     },
+     {
+      "start": 1.94,
+      "end": 5.23,
+      "text": "The Eiffel Tower opened to the public in 1899."
+     },
+     {
+      "start": 5.43,
+      "end": 7.95,
+      "text": "It stands about 330 meters tall."
+     },
+     {
+      "start": 8.19,
+      "end": 11.51,
+      "text": "It was designed by Gustave Eiffel alone, without any help."
+     },
+     {
+      "start": 11.77,
+      "end": 14.91,
+      "text": "Today, around 7 million people visit it every year."
+     }
+    ]
+   }
+  },
+  {
+   "at": 4033,
+   "event": {
+    "type": "log",
+    "agent": "Claims",
+    "text": "Picking out checkable claims…"
+   }
+  },
+  {
+   "at": 8083,
+   "event": {
+    "type": "log",
+    "agent": "Claims",
+    "text": "4 claims: date, number, attribution, number"
+   }
+  },
+  {
+   "at": 12303,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Devil",
+     "provider": "exa",
+     "endpoint": "/search",
+     "cost": 0.004,
+     "ms": 4219,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 12303,
+   "event": {
+    "type": "log",
+    "agent": "Devil",
+    "text": "c2: 3 independent sources"
+   }
+  },
+  {
+   "at": 12473,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Devil",
+     "provider": "exa",
+     "endpoint": "/search",
+     "cost": 0.004,
+     "ms": 4388,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 12473,
+   "event": {
+    "type": "log",
+    "agent": "Devil",
+    "text": "c3: 3 independent sources"
+   }
+  },
+  {
+   "at": 12583,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Devil",
+     "provider": "exa",
+     "endpoint": "/search",
+     "cost": 0.004,
+     "ms": 4499,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 12583,
+   "event": {
+    "type": "log",
+    "agent": "Devil",
+    "text": "c1: 3 independent sources"
+   }
+  },
+  {
+   "at": 12736,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Devil",
+     "provider": "exa",
+     "endpoint": "/search",
+     "cost": 0.004,
+     "ms": 4651,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 12736,
+   "event": {
+    "type": "log",
+    "agent": "Devil",
+    "text": "c4: 3 independent sources"
+   }
+  },
+  {
+   "at": 13293,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "search1api",
+     "endpoint": "/search",
+     "cost": 0.001,
+     "ms": 5209,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 13293,
+   "event": {
+    "type": "log",
+    "agent": "Trace",
+    "text": "c2: 2 sources found, reading them"
+   }
+  },
+  {
+   "at": 13448,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "search1api",
+     "endpoint": "/search",
+     "cost": 0.001,
+     "ms": 5363,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 13448,
+   "event": {
+    "type": "log",
+    "agent": "Trace",
+    "text": "c4: 2 sources found, reading them"
+   }
+  },
+  {
+   "at": 15028,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "search1api",
+     "endpoint": "/search",
+     "cost": 0.001,
+     "ms": 6944,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 15028,
+   "event": {
+    "type": "log",
+    "agent": "Trace",
+    "text": "c3: 2 sources found, reading them"
+   }
+  },
+  {
+   "at": 16904,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "search1api",
+     "endpoint": "/search",
+     "cost": 0.001,
+     "ms": 8821,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 16904,
+   "event": {
+    "type": "log",
+    "agent": "Trace",
+    "text": "c1: 2 sources found, reading them"
+   }
+  },
+  {
+   "at": 17542,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "tavily",
+     "endpoint": "/extract",
+     "cost": 0.0032,
+     "ms": 4249,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 17542,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c2: weighing 5 pieces of evidence"
+   }
+  },
+  {
+   "at": 17994,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "tavily",
+     "endpoint": "/extract",
+     "cost": 0.0032,
+     "ms": 4546,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 17995,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c4: weighing 5 pieces of evidence"
+   }
+  },
+  {
+   "at": 19217,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c2: supported"
+   }
+  },
+  {
+   "at": 19276,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "tavily",
+     "endpoint": "/extract",
+     "cost": 0.0032,
+     "ms": 4248,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 19276,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c3: weighing 5 pieces of evidence"
+   }
+  },
+  {
+   "at": 21169,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c4: supported"
+   }
+  },
+  {
+   "at": 21629,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "tavily",
+     "endpoint": "/extract",
+     "cost": 0.0032,
+     "ms": 4725,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 21629,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c1: weighing 5 pieces of evidence"
+   }
+  },
+  {
+   "at": 23729,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c3: contradicted"
+   }
+  },
+  {
+   "at": 23824,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c1: contradicted"
+   }
+  },
+  {
+   "at": 23825,
+   "event": {
+    "type": "claims",
+    "claims": [
+     {
+      "id": "c1",
+      "start": 1.94,
+      "end": 5.23,
+      "said": "The Eiffel Tower opened to the public in 1899.",
+      "kind": "date",
+      "verdict": "contradicted",
+      "reason": "Multiple sources state the Eiffel Tower opened to the public on May 15, 1889, not 1899.",
+      "fix": "The Eiffel Tower opened to the public in 1889.",
+      "evidence": [
+       {
+        "agent": "Devil",
+        "provider": "exa",
+        "url": "https://www.toureiffel.paris/en/news/history-and-culture/15-essential-things-know-about-eiffel-tower",
+        "title": "15 essential things to know about the Eiffel Tower",
+        "quote": "## Why was the Eiffel Tower built? The Eiffel Tower was built to be one the main attractions at the Paris World's Fair in 1889. That year, the World's Fair covered the entire Champ de Mars in Paris and its focus was the vast constructions in iron and steel that were the great industrial advancement of that time. First called the 300-meter Tower, it soon took the name of the man who built it, Gustave Eiffel. The Tower opened to the public the same day as the World's Fair, on May 15, 1889. Controv"
+       },
+       {
+        "agent": "Devil",
+        "provider": "exa",
+        "url": "https://www.toureiffel.paris/en/news/130-years/tower-highlight-1889-world-exhibition",
+        "title": "The Tower as the highlight of the 1889 World Exhibition - Eiffel Tower",
+        "quote": "# The Tower as the highlight of the 1889 World Exhibition The 1889 World Exhibition is at the origin of the Eiffel Tower. Open to the public on May 15, 1889, the Tower, as the Fair’s main attraction, stunned the world with its dimensions and bold construction. By Bertrand Lemoine. ... The imposing and revolutionary Eiffel Tower sits on the banks of the Seine, across from the Exhibition. This remains the crowning highlight as it encounters endless success and recognition, receiving more than two "
+       }
+      ]
+     },
+     {
+      "id": "c2",
+      "start": 5.43,
+      "end": 7.95,
+      "said": "It stands about 330 meters tall.",
+      "kind": "number",
+      "verdict": "supported",
+      "reason": "Multiple sources state the Eiffel Tower is 330 meters tall, including its tip height after the 2022 antenna addition.",
+      "fix": "",
+      "evidence": [
+       {
+        "agent": "Trace",
+        "provider": "tavily",
+        "url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+        "title": "Eiffel Tower - Wikipedia",
+        "quote": "The tower is 330 metres (1,083 ft) tall,[\\[9\\]](#cite_note-9) about the same height as an 81-storey building, and the tallest structure in Paris. Its base is square, measuring 125 metres (410 ft) on each side. During its construction, the Eiffel Tower surpassed the Washington Monument to become by far the tallest human-made structure in the world, a title it held for 41 years until the Chrysler Building in New York City was finished in 1930. It was the first structure in the world to surpass bot"
+       },
+       {
+        "agent": "Trace",
+        "provider": "tavily",
+        "url": "https://www.toureiffel.paris/en/news/history-and-culture/300-330-meters-story-towers-height",
+        "title": "From 300 to 330 meters : the story of the Tower’s height - The Eiffel Tower",
+        "quote": "2022 The latest addition: +6 meters were gained following the installation of a new antenna dedicated to digital terrestrial radio (DAB+). The Eiffel Tower reached the height of 330 meters (1,083 feet) on March 15, 2022 thanks to this successful and dizzying operation carried out by helicopter. Which was a first ! Installation if the new antenna in march 2022 ## Browse our resources on the links between the Tower and radio Discover how did radio save the Tower All about the Tower’s Scientific Us"
+       },
+       {
+        "agent": "Devil",
+        "provider": "exa",
+        "url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+        "title": "Eiffel Tower",
+        "quote": "| Height | | | Architectural | 300 m (984 ft)<sup>[2]</sup> | | Tip | 330 m (1,083 ft) | | Top floor | 276 m (906 ft)<sup>[2]</sup> | ... The tower is 330 metres (1,083 ft) tall,<sup>[9]</sup> about the same height as an 81- storey building, and the tallest structure in Paris. Its base is square, measuring 125 metres (410 ft) on each side. During its construction, the Eiffel Tower surpassed the Washington Monument to become by far the tallest human-made structure in the world, a title it held fo"
+       }
+      ]
+     },
+     {
+      "id": "c3",
+      "start": 8.19,
+      "end": 11.51,
+      "said": "It was designed by Gustave Eiffel alone, without any help.",
+      "kind": "attribution",
+      "verdict": "contradicted",
+      "reason": "Evidence attributes the design to Maurice Koechlin and Émile Nouguier and says Gustave Eiffel did not have the idea himself.",
+      "fix": "It was designed by Maurice Koechlin and Émile Nouguier, engineers working for Gustave Eiffel, not by Eiffel alone.",
+      "evidence": [
+       {
+        "agent": "Trace",
+        "provider": "tavily",
+        "url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+        "title": "Eiffel Tower - Wikipedia",
+        "quote": "The design of the Eiffel Tower is attributed to Maurice Koechlin and Émile Nouguier, two senior engineers working for the Compagnie des Établissements Eiffel. It was envisaged after discussion about a suitable centrepiece for the proposed 1889 Exposition Universelle, a world's fair to celebrate the centennial of the French Revolution. In May 1884, working at home, Koechlin made a sketch of their idea, described by him as \"a great pylon, consisting of four lattice girders standing apart at the ba"
+       },
+       {
+        "agent": "Trace",
+        "provider": "tavily",
+        "url": "https://www.toureiffel.paris/en/news/130-years/how-was-eiffel-tower-invented",
+        "title": "How was the Eiffel Tower invented?",
+        "quote": "One would think that the tower named after its famous builder was naturally invented by him. But Gustave Eiffel, an engineer with a degree from the École Centrale de Paris and a daring steel construction contractor, was not the one who had the idea of building a 984-ft (300m) tall tower. In May 1884, the Eiffel company had just completed the large iron arch of the Garabit viaduct in the Massif Central, a magnificent achievement that highlighted the excellence of its expertise. The Statue of Libe"
+       }
+      ]
+     },
+     {
+      "id": "c4",
+      "start": 11.77,
+      "end": 14.91,
+      "said": "Today, around 7 million people visit it every year.",
+      "kind": "number",
+      "verdict": "supported",
+      "reason": "The official Eiffel Tower key figures state it welcomes almost 7 million visitors a year, and another source gives a 6–7 million annual range.",
+      "fix": "",
+      "evidence": [
+       {
+        "agent": "Trace",
+        "provider": "tavily",
+        "url": "https://www.toureiffel.paris/en/the-monument/key-figures",
+        "title": "Eiffel Tower information : facts, height in feet, weight, ...",
+        "quote": "## The most visited monument in the world As France’s symbol in the world, and the showcase of Paris, today it welcomes almost 7 million visitors a year (around 75% of whom are foreigners), making it the most visited monument that you have to pay for in the world. A universal Tower of Babel, almost 300 million visitors regardless of age or origin have come from all over the planet to see it since its opening in 1889. Visitors a year 7 000 000 View from the Eiffel Tower Interior lighting of the T"
+       },
+       {
+        "agent": "Trace",
+        "provider": "tavily",
+        "url": "https://roadgenius.com/statistics/tourism/france/eiffel-tower/",
+        "title": "Eiffel Tower Tourism Statistics - How Many People Visit? (2024)",
+        "quote": "English (UK) English (AU) # Eiffel Tower Tourism Statistics Updated Updated The Eiffel Tower, known as the symbol of France and located in the City of Lights, is one of the most famous monuments in the world. ## How many people visit the Eiffel Tower each year? Around 6 to 7 million people visit the Eiffel Tower each year, with international visitors making up 75% of this total1. [...] In 2023, the Eiffel Tower attracted 6.3 million tourists, reflecting an 8% rise compared to 6.19 million visito"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "at": 23825,
+   "event": {
+    "type": "done",
+    "cost": 0.03280000000000001
+   }
+  }
+ ]
+}

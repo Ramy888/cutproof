@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "generate:apiKey": "openui generate-api-key",
-    "generate": "openui generate src/lib/library.ts --spec --out src/generated/spec.json",
+    "generate": "openui generate src/desk/library.tsx --export deskLibrary --prompt-options deskPromptOptions --out src/generated/desk-prompt.txt --no-interactive --no-telemetry",
     "predev": "npm run generate",
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +12,9 @@
     "deploy": "openui deploy",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --no-warnings --test test/*.test.ts"
+    "test": "node --no-warnings --test test/*.test.ts",
+    "check:nebius": "tsx --env-file=.env scripts/check-nebius.mts",
+    "pipeline": "tsx --env-file=.env scripts/run-pipeline.mts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.72",
@@ -36,6 +38,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   },
   "allowScripts": {
