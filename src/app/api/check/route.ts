@@ -3,6 +3,7 @@ import { transcribeBytes } from "@/pipeline/assembly";
 import { analyzeMedia } from "@/pipeline/run";
 import { parseUpload } from "@/pipeline/upload";
 import { streamRun, walletBalance } from "../stream";
+import { createGate } from "./gate";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
@@ -12,13 +13,10 @@ export const maxDuration = 300;
 // - runs stop once the Monid wallet falls to UPLOAD_WALLET_FLOOR dollars: a cap that holds across server instances,
 //   because the balance lives at Monid. It counts evidence lookups only; Nebius and AssemblyAI calls are paid from
 //   their own prepaid balances, and a clip with no claims spends on them without moving the Monid wallet;
-// - one run at a time and 3 a day per address, per server instance (soft limits).
+// - one run at a time and 3 a day per address, per server instance (soft limits, see ./gate).
 const ON = process.env.ALLOW_UPLOAD === "1";
 const FLOOR = Number(process.env.UPLOAD_WALLET_FLOOR ?? 8);
-const PER_DAY = 3;
-// shortcut: lock and per-address counts are per server instance; the wallet floor is the hard cap. Use a shared store if abused.
-let running = false;
-const seen = new Map<string, number[]>();
+const gate = createGate(3);
 
 export async function POST(req: Request) {
   if (!ON)
@@ -26,42 +24,35 @@ export async function POST(req: Request) {
       { error: "Checking your own clip is off on this server" },
       { status: 403 },
     );
+  // Vercel sets x-forwarded-for to the caller's address; a client cannot spoof it there.
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  const today = (seen.get(ip) ?? []).filter((t) => Date.now() - t < 86_400_000);
-  if (today.length >= PER_DAY)
-    return Response.json(
-      {
-        error: `That is ${PER_DAY} checks today from this address. Try again tomorrow.`,
-      },
-      { status: 429 },
-    );
-  if (running)
-    return Response.json(
-      { error: "Another clip is being checked. Try again in a minute." },
-      { status: 429 },
-    );
+  const busy = gate.claim(ip);
+  if (busy) return Response.json({ error: busy }, { status: 429 });
+  // Until the run starts, every way out frees the slot and gives the check back.
+  const refuse = (error: string, status: number) => {
+    gate.release(ip, true);
+    return Response.json({ error }, { status });
+  };
 
   let upload;
   try {
     upload = parseUpload(await req.json());
   } catch (e) {
-    return Response.json(
-      { error: e instanceof Error ? e.message : "Bad upload" },
-      { status: 400 },
-    );
+    return refuse(e instanceof Error ? e.message : "Bad upload", 400);
   }
-  if ((await walletBalance()) < FLOOR)
-    return Response.json(
-      {
-        error:
-          "The budget for checking visitors' clips is spent. The recorded sample still works.",
-      },
-      { status: 503 },
+  let balance;
+  try {
+    balance = await walletBalance();
+  } catch {
+    return refuse("Could not check the budget. Try again in a minute.", 503);
+  }
+  if (balance < FLOOR)
+    return refuse(
+      "The budget for checking visitors' clips is spent. The recorded sample still works.",
+      503,
     );
 
-  running = true;
-  seen.set(ip, [...today, Date.now()]);
   const { frames, times, audio } = upload;
   return streamRun(
     async (send) => {
@@ -78,6 +69,6 @@ export async function POST(req: Request) {
         send,
       );
     },
-    () => (running = false),
+    () => gate.release(ip),
   );
 }
