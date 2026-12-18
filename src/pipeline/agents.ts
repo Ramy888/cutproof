@@ -32,7 +32,7 @@ export async function findClaims(sentences: Sentence[]) {
     .map((c, i) => {
       const s = sentences[c.sentence];
       // A fix replaces exactly these words in the subtitle, so they must be verbatim.
-      const said = s.text.includes(c.said) ? c.said : s.text;
+      const said = c.said.trim() && s.text.includes(c.said) ? c.said : s.text;
       return { ...c, said, sentence: s.text, id: `c${i + 1}`, start: s.start, end: s.end };
     });
 }
@@ -68,7 +68,9 @@ export async function trace(c: Found, budget: Budget, onReceipt: OnReceipt, emit
     budget,
   );
   onReceipt(read.receipt);
-  return results(read.output).map((p) => ({
+  // Only pages Tavily actually read; failed_results also carry a url.
+  const pages = (read.output as { results?: Record<string, unknown>[] })?.results ?? [];
+  return pages.filter((p) => String(p.raw_content ?? "").trim()).map((p) => ({
     agent: "Trace" as const,
     provider: "tavily",
     url: urlOf(p),
@@ -131,7 +133,7 @@ export async function judge(c: Found, evidence: Evidence[]): Promise<Claim> {
     kind: c.kind,
     verdict,
     reason: cited.length ? r.reason : "No evidence was cited, so this stays open.",
-    fix: verdict === "supported" ? "" : r.fix,
+    fix: cited.length && verdict !== "supported" ? r.fix : "",
     evidence: cited.length ? cited : evidence,
   };
 }

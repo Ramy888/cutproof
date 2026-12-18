@@ -15,7 +15,7 @@ export const RUN_BUDGET = 0.1;
 
 /** The whole desk: Ear → Claims → (Trace ∥ Devil) per claim → Editor, with the Architect laying out the desk. */
 export async function analyze(clip: string, send: (e: AgentEvent) => void) {
-  const source = CLIPS[clip];
+  const source = Object.hasOwn(CLIPS, clip) ? CLIPS[clip] : undefined;
   if (!source) throw new Error("Unknown clip");
   const budget = new Budget(RUN_BUDGET);
   const log = (agent: string, text: string) => send({ type: "log", agent, text });

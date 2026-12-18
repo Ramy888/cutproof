@@ -72,9 +72,13 @@ const ClaimTimeline = defineComponent({
               {(c.evidence ?? []).map((e, i) => (
                 <li key={i}>
                   <span className={`agent ${e.agent.toLowerCase()}`}>{e.agent}</span>
-                  <a href={e.url} target="_blank" rel="noreferrer">
-                    {host(e.url)}
-                  </a>
+                  {/^https?:\/\//.test(e.url) ? (
+                    <a href={e.url} target="_blank" rel="noreferrer">
+                      {host(e.url)}
+                    </a>
+                  ) : (
+                    <span>{host(e.url)}</span>
+                  )}
                   <q>{plain(e.quote)}</q>
                   <small>via {e.provider} on Monid</small>
                 </li>

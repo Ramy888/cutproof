@@ -2,6 +2,7 @@
 import { Renderer } from "@openuidev/react-lang";
 import { useMemo, useRef, useState } from "react";
 import { DeskContext, deskLibrary } from "@/desk/library";
+import recorded from "@/generated/runs/paris-tour.json";
 import { patchCue, toVtt } from "@/desk/vtt";
 import type { AgentEvent, Claim, Receipt } from "@/pipeline/types";
 
@@ -39,6 +40,42 @@ export default function Home() {
     [claims, receipts],
   );
 
+  function handle(e: AgentEvent | ({ type: "mode" } & Mode)) {
+    if (e.type === "mode") setMode(e);
+    else if (e.type === "log") setLines((l) => [...l, e]);
+    else if (e.type === "receipt") setReceipts((r) => [...r, e.receipt]);
+    else if (e.type === "transcript") setVtt(toVtt(e.sentences));
+    else if (e.type === "claims") setClaims(e.claims);
+    else if (e.type === "program") setProgram(e.program);
+    else if (e.type === "error") throw new Error(e.text);
+  }
+
+  /** Visitors replay a real recorded run in the browser, so they spend nothing; ?live=1 runs the agents (local only). */
+  async function replay() {
+    handle({ type: "mode", live: false, recordedAt: recorded.recordedAt });
+    let last = 0;
+    for (const { at, event } of recorded.events) {
+      await new Promise((r) => setTimeout(r, Math.min(at - last, 2500)));
+      last = at;
+      handle(event as AgentEvent);
+    }
+  }
+
+  async function live() {
+    const res = await fetch("/api/analyze?clip=paris-tour");
+    if (!res.ok || !res.body) throw new Error((await res.json()).error ?? `HTTP ${res.status}`);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      const parts = buf.split("\n");
+      buf = parts.pop()!;
+      for (const p of parts.filter(Boolean)) handle(JSON.parse(p));
+    }
+  }
+
   async function start() {
     setLines([]);
     setReceipts([]);
@@ -47,27 +84,7 @@ export default function Home() {
     setApproved(new Set());
     setState("running");
     try {
-      const res = await fetch("/api/analyze?clip=paris-tour");
-      if (!res.ok || !res.body) throw new Error((await res.json()).error ?? `HTTP ${res.status}`);
-      const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buf = "";
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buf += value;
-        const parts = buf.split("\n");
-        buf = parts.pop()!;
-        for (const p of parts.filter(Boolean)) {
-          const e = JSON.parse(p) as AgentEvent | ({ type: "mode" } & Mode);
-          if (e.type === "mode") setMode(e);
-          else if (e.type === "log") setLines((l) => [...l, e]);
-          else if (e.type === "receipt") setReceipts((r) => [...r, e.receipt]);
-          else if (e.type === "transcript") setVtt(toVtt(e.sentences));
-          else if (e.type === "claims") setClaims(e.claims);
-          else if (e.type === "program") setProgram(e.program);
-          else if (e.type === "error") throw new Error(e.text);
-        }
-      }
+      await (new URLSearchParams(location.search).get("live") === "1" ? live() : replay());
       setRun((n) => n + 1);
       setState("done");
     } catch (err) {
@@ -121,7 +138,7 @@ export default function Home() {
           <p className="mode">
             {mode.live
               ? "Live run: every source below was fetched just now."
-              : `Replay of a real run recorded ${new Date(mode.recordedAt!).toUTCString().slice(5, 22)} UTC, so visitors don't spend the evidence wallet.`}
+              : `Replay of a real run recorded ${new Date(mode.recordedAt!).toUTCString().slice(5, 22)} UTC, replayed in your browser so visitors don't spend the evidence wallet.`}
           </p>
         )}
 
