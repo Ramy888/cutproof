@@ -134,6 +134,8 @@ await sleep(3500);
 
 const { frames, end } = await b.stopRec();
 b.close();
+// guard: a stalled screencast yields a slideshow; refuse it
+if (frames.length / (end - frames[0].t) < 5) throw new Error(`only ${frames.length} frames captured; record again`);
 const FPS = 30, start = frames[0].t, slots = Math.ceil((end - start) * FPS);
 const list = [];
 const written = new Map();
