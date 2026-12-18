@@ -4,7 +4,7 @@
 
 Built for Burn The Chat (OpenUI Buildathon): the result is a working desk, not a chat.
 
-**Why it matters:** a video of a flooded airport went viral as Hyderabad's Shamshabad airport. Fact-checkers at BOOM and Alt News later traced it to Mexico City's airport in 2017, after it had already spread. CUTPROOF's agents reached the same verdict on that clip, citing those fact-checks, in 29 seconds for less than one cent: before posting, not after.
+**Why it matters:** a video of a flooded airport went viral as Hyderabad's Shamshabad airport. Fact-checkers at BOOM and Alt News later traced it to Mexico City's airport in 2017, after it had already spread. CUTPROOF's agents reached the same verdict on that clip, citing those fact-checks, in 29 seconds for less than one cent: anyone about to repost it could have checked first.
 
 ![The desk after a check: a caption in the picture is contradicted, with its source and the correction](docs/desk.png)
 

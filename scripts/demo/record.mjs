@@ -19,11 +19,11 @@ const at = async (sel) => {
   await sleep(700);
   return b.evaluate(`(()=>{const q=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return {x:q.x+Math.min(q.width/2,260),y:q.y+q.height/2}})()`);
 };
+// show the pointer, then click in the DOM: after a page load, CDP mouse presses are sometimes dropped
 const click = async (sel) => {
-  const p = await at(sel);
-  await b.moveTo(p);
+  await b.moveTo(await at(sel));
   await sleep(300);
-  await b.clickAt(p);
+  await b.evaluate(`document.querySelector(${JSON.stringify(sel)}).click()`);
 };
 
 const play = (from) =>
@@ -68,8 +68,10 @@ await sleep(4000);
 await at("#claim-c1 .said");
 await caption("Eye caught the caption burned into the picture: repainted every 20 years. It is every 7.");
 await sleep(4000);
-await click("#claim-c2 .said");
-await caption("Click a claim and the video jumps to where it is said");
+await click("#claim-c4 .seek");
+await caption("Click a claim's time and the video jumps to where it is said");
+await top();
+await b.evaluate("document.querySelector('video').play()");
 await sleep(3000);
 await click(".claim.contradicted .btn.primary");
 await caption("Approve the fix: the subtitle on the video is corrected on the spot");
@@ -86,6 +88,10 @@ await click(".receipts summary");
 await sleep(600);
 await b.evaluate("window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})");
 await sleep(4000);
+// guard: the recording is useless if the clicks above did not land
+const state = await b.evaluate("document.querySelector('.summary p').textContent + ' | receipts open: ' + document.querySelector('.receipts').open");
+console.log("paris state:", state);
+if (!/2 of 2 fixes approved/.test(state) || !/open: true/.test(state)) throw new Error("clicks did not land: " + state);
 
 // Part 2: real viral clips, replayed from their recorded runs (local build only; the clips are not ours to host)
 const viral = async (clip, intro, verdict) => {

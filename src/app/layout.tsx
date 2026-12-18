@@ -12,7 +12,7 @@ const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif" });
 
 export const metadata: Metadata = {
   title: "CUTPROOF: a fact-check desk for video",
-  description: "Six agents check every claim in a video against cited sources; you approve each subtitle fix.",
+  description: "Seven agents check every claim in a video, spoken or shown, against cited sources; you approve each fix.",
 };
 
 export default function RootLayout({

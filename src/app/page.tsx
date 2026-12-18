@@ -40,6 +40,7 @@ export default function Home() {
   const [stage, setStage] = useState<Stage>("idle");
   const [run, setRun] = useState(0);
   // Local evaluation only: a build with NEXT_PUBLIC_EVAL=1 replays ?clip=<name> from public/eval/, which is never committed or deployed.
+  const [duration, setDuration] = useState(0);
   const [clip, setClip] = useState("paris-tour");
   const [rec, setRec] = useState(recorded);
   useEffect(() => {
@@ -220,12 +221,12 @@ export default function Home() {
 
   const player = (
     <figure className="player">
-      <video ref={video} src={src} controls playsInline preload="metadata">
+      <video ref={video} src={src} controls playsInline preload="metadata" onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}>
         <track key={vttUrl} kind="subtitles" src={vttUrl} srcLang="en" label="English" default />
       </video>
       <figcaption>
         <span>{clip === "paris-tour" ? "Sample clip · paris-tour.mp4" : "Viral clip under test"}</span>
-        <span>0:14</span>
+        <span>{duration ? timecode(duration) : ""}</span>
       </figcaption>
     </figure>
   );
@@ -308,7 +309,7 @@ export default function Home() {
                     ? errors.at(-1)?.text
                     : claimTotal
                       ? `${claimTotal} claims found. The Editor rules once every source is in.`
-                      : "The agents are listening to the narration."}
+                      : "The agents are reading the speech, captions and footage."}
                 </p>
               </div>
             )}
