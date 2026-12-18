@@ -196,18 +196,25 @@ const ClaimTimeline = defineComponent({
               )}
               {c.fix && !kept && (
                 <div className={`fix ${fixed ? "applied" : ""}`}>
-                  <div className="fix-row">
-                    <span className="fix-label">Before</span>
-                    <s dir="auto">{c.said}</s>
-                  </div>
-                  <div className="fix-row">
-                    <span className="fix-label">After</span>
-                    <span dir="auto">
-                      <Changed from={c.said} to={c.fix} />
-                    </span>
-                  </div>
+                  {/* Footage cannot be reworded, so a rewrite of it would only mislead. */}
+                  {c.source !== "picture" && (
+                    <>
+                      <div className="fix-row">
+                        <span className="fix-label">Before</span>
+                        <s dir="auto">{c.said}</s>
+                      </div>
+                      <div className="fix-row">
+                        <span className="fix-label">After</span>
+                        <span dir="auto">
+                          <Changed from={c.said} to={c.fix} />
+                        </span>
+                      </div>
+                    </>
+                  )}
                   <div className="fix-actions">
-                    {inPicture ? (
+                    {c.source === "picture" ? (
+                      <span className="picture-note">This is the footage itself, not the subtitles: cut or relabel it in the edit.</span>
+                    ) : inPicture ? (
                       <span className="picture-note">This is in the picture, not the subtitles: change it in the edit.</span>
                     ) : fixed ? (
                       <>

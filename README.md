@@ -20,7 +20,7 @@ The Architect's program is parsed and checked on the server (root, references, b
 
 ## Tested on real viral clips
 
-Three short clips from social media with no narration at all, so every claim came from the Eye. Expected verdicts were written down before the first run.
+Three short clips from social media with no narration at all, so every claim came from the Eye. Expected verdicts were written down before the first run. After those first runs, three prompt rules changed (source reliability, tolerance for approximate figures, footage stated without hedging), and all clips were run again on the final code.
 
 | Clip | Claim the desk found | Verdict | Cited |
 |---|---|---|---|
