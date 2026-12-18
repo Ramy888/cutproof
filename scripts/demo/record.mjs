@@ -30,113 +30,107 @@ const play = (from) =>
   b.evaluate(`(()=>{const v=document.querySelector('video');if(!v)return;v.muted=true;v.loop=true;${from != null ? `v.currentTime=${from};` : ""}v.play()})()`);
 const waitDone = async () => {
   for (let i = 0; i < 240 && !(await b.evaluate("/checked/.test(document.querySelector('.summary h1')?.textContent ?? '')")); i++) await sleep(500);
+  // the desk's queries refresh every second, so the last cards land just after the summary
+  for (let i = 0; i < 20 && (await b.evaluate("!!document.querySelector('.claim.checking')")); i++) await sleep(250);
 };
 const top = () => b.evaluate("window.scrollTo({top:0,behavior:'smooth'})");
 
-// Cold open: the finished desk first, so the first seconds show what it does
-await b.evaluate("document.querySelector('.start .btn.primary').click()");
-await waitDone();
-await b.evaluate("(()=>{const v=document.querySelector('video');v.muted=true;v.currentTime=2.2;v.play()})()");
-await sleep(500);
-await b.startRec();
-await caption("This travel clip makes three false claims. Seven AI agents found them all, with sources.");
-await sleep(3500);
-b.pause();
-await b.goto(URL_, 4000);
-await play(0);
-await b.resume();
-
-// Part 1: the sample clip, end to end
-await caption("A travel clip makes five claims about the Eiffel Tower, spoken and on screen. Which are wrong?");
-await sleep(4500);
-await caption("CUTPROOF: seven AI agents fact-check every claim in a video, and you approve each fix.");
-await sleep(3500);
-await b.moveTo(await at(".start .btn.primary"));
-await b.evaluate("document.querySelector('.start .btn.primary').click()");
-await sleep(400);
-await play(0);
-await caption("Ear transcribes the speech · Eye reads captions and footage · Claims picks the checkable facts");
-await sleep(5000);
-await caption("Trace and Devil gather evidence through Monid: real pages, paid per call, under a hard budget");
-await sleep(5000);
-await caption("The Editor rules only from evidence it cites. The Architect writes this desk in OpenUI Lang.");
-await sleep(4000);
-await waitDone();
-await top();
-await caption("Three of the five claims are wrong. Each verdict quotes the sources behind it.");
-await sleep(4000);
-await at("#claim-c1 .said");
-await caption("Eye caught the caption burned into the picture: repainted every 20 years. It is every 7.");
-await sleep(4000);
-await click("#claim-c4 .seek");
-await caption("Click a claim's time and the video jumps to where it is said");
-await top();
-await b.evaluate("document.querySelector('video').play()");
-await sleep(3000);
-await click(".claim.contradicted .btn.primary");
-await caption("Approve the fix: the subtitle on the video is corrected on the spot");
-await top();
-await play(1.4);
-await sleep(4500);
-await click(".claim.contradicted .btn.primary");
-await sleep(1200);
-await caption("Receipts: every paid tool call, its provider and its cost. This whole check: about 4 cents.");
-// the body has a fixed height, so pad main to let the receipts clear the caption banner
-await b.evaluate("(()=>{const s=document.createElement('div');s.style.height='170px';document.querySelector('main').appendChild(s);document.querySelector('.receipts').scrollIntoView({block:'center',behavior:'smooth'})})()");
-await sleep(2000);
-await click(".receipts summary");
-await sleep(600);
-await b.evaluate("window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})");
-await sleep(4000);
-// guard: the recording is useless if the clicks above did not land
-const state = await b.evaluate("document.querySelector('.summary p').textContent + ' | receipts open: ' + document.querySelector('.receipts').open");
-console.log("paris state:", state);
-if (!/2 of 2 fixes approved/.test(state) || !/open: true/.test(state)) throw new Error("clicks did not land: " + state);
-
-// Part 2: real viral clips, replayed from their recorded runs (local build only; the clips are not ours to host)
-const viral = async (clip, intro, verdict) => {
+const checked = () => b.evaluate("document.querySelector('.summary h1')?.textContent ?? ''");
+// A replayed run, cut so the waiting is not shown: open the clip, start, skip to the verdict.
+const verdictOf = async (clip, intro, verdict) => {
   b.pause();
   await b.goto(`${URL_}?clip=${clip}`, 4000);
   for (let i = 0; i < 40 && !(await b.evaluate("document.querySelector('video')?.src.includes('/eval/')")); i++) await sleep(250);
   await play(0);
   await sleep(800);
   await b.resume();
-  await caption(intro);
-  await sleep(3500);
-  // show the pointer, then click in the DOM: a CDP press after this navigation is sometimes dropped
+  if (intro) {
+    await caption(intro);
+    await sleep(3200);
+  }
   await b.moveTo(await at(".start .btn.primary"));
   await b.evaluate("document.querySelector('.start .btn.primary').click()");
-  await sleep(400);
-  await play(0);
-  await caption("Same seven agents, no changes for this clip");
-  await sleep(2000);
   b.pause();
   await waitDone();
+  if (!/checked/.test(await checked())) throw new Error(`${clip} did not finish`);
   await play(0);
   await sleep(600);
-  await b.resume();
   await caption(verdict);
-  await sleep(3000);
-  await at(".claim .sources");
-  await sleep(3000);
+  await at(".claim .reason");
+  await b.resume();
+  await sleep(4200);
 };
-await viral(
+
+// Cold open: a real viral clip and its verdict (local build only; the clips are not ours to host)
+await b.startRec();
+b.pause();
+await verdictOf(
   "hyderabad-flood",
-  "Real viral clip 1: a flooded runway, captioned as Hyderabad's Shamshabad airport",
-  "Contradicted: BOOM and Alt News fact-checks trace this video to Mexico City's airport",
+  "This video went viral as Hyderabad's airport, flooded. True?",
+  "Contradicted in 29 s, for under a cent: BOOM and Alt News traced it to Mexico City's airport, 2017.",
 );
-await viral(
-  "eiffel-fire",
-  "Real viral clip 2: the Eiffel Tower in flames",
-  "Contradicted: Reuters and NDTV fact-checks found 'tower on fire' images were fake or smoke from a nearby fire",
-);
-await viral(
-  "fire-kite",
-  "Real viral clip 3, in Arabic: the kite bird causes forest fires in Australia every year",
-  "Unresolved: kites do spread fires (Audubon, National Geographic), but nothing shows they cause them every year",
-);
-await caption("Check before you post. CUTPROOF: cutproof-mu.vercel.app");
+
+// The sample clip, end to end
+b.pause();
+await b.goto(URL_, 4000);
+await play(0);
+await b.resume();
+await caption("CUTPROOF: seven AI agents fact-check every claim in a video, spoken or shown, before you post.");
+await sleep(3800);
+await b.moveTo(await at(".start .btn.primary"));
+await b.evaluate("document.querySelector('.start .btn.primary').click()");
+await sleep(400);
+await play(0);
+await caption("Ear, Eye and Claims find 5 claims. Trace and Devil buy evidence through Monid.");
+for (let i = 0; i < 80 && !(await b.evaluate("!!document.querySelector('.deskview .claim.checking')")); i++) await sleep(250);
+await sleep(2500);
+await caption("OpenUI draws the desk live: each card fills in as the Editor rules on it.");
 await sleep(4000);
+b.pause();
+await waitDone();
+for (let i = 0; i < 40 && (await b.evaluate("document.querySelector('.claim-group h2')?.textContent === 'Claims in video order'")); i++) await sleep(250);
+await top();
+await sleep(800);
+await b.resume();
+await caption("The Architect laid out this desk for this clip: caption fixes apart from subtitle fixes.");
+await sleep(3800);
+await at("#claim-c1 .said");
+await caption("Eye caught the caption in the picture: repainted every 20 years. It is every 7.");
+await sleep(3600);
+await click(".claim.contradicted .btn.primary");
+await caption("Approve a fix and the subtitle on the video is corrected on the spot.");
+await top();
+await play(1.4);
+await sleep(4200);
+await click(".claim.contradicted .btn.primary");
+await sleep(600);
+await caption("Every lookup is bought through Monid under a hard cap. This whole check: about 4 cents.");
+// the body has a fixed height, so pad main to let the receipts clear the caption banner
+await b.evaluate("(()=>{const s=document.createElement('div');s.style.height='170px';document.querySelector('main').appendChild(s);document.querySelector('.receipts').scrollIntoView({block:'center',behavior:'smooth'})})()");
+await sleep(1200);
+await click(".receipts summary");
+await sleep(500);
+await b.evaluate("window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})");
+await sleep(3200);
+// guard: the recording is useless if the clicks above did not land
+const state = await b.evaluate("document.querySelector('.summary p').textContent + ' | receipts open: ' + document.querySelector('.receipts').open + ' | layout: ' + document.querySelector('.claim-group h2')?.textContent");
+console.log("paris state:", state);
+if (!/2 of 2 fixes approved/.test(state) || !/open: true/.test(state) || /layout: Claims in video order/.test(state)) throw new Error("clicks did not land: " + state);
+
+// Your own clip
+b.pause();
+await b.goto(URL_, 4000);
+await play(0);
+await b.resume();
+await b.moveTo(await at(".start .upload"));
+await caption("Or check your own clip, up to 30 seconds, live. The video never leaves your device.");
+await sleep(4000);
+
+// Two more real viral clips
+await verdictOf("eiffel-fire", "", "Eiffel Tower in flames? Contradicted: Reuters and NDTV fact-checks.");
+await verdictOf("fire-kite", "", "Arabic caption, kites cause Australia's fires every year? Unresolved: they spread fires, no source says they cause them.");
+await caption("Check before you post. CUTPROOF: cutproof-mu.vercel.app");
+await sleep(3500);
 
 const { frames, end } = await b.stopRec();
 b.close();
