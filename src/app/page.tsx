@@ -1,8 +1,8 @@
 "use client";
 import { Renderer } from "@openuidev/react-lang";
-import { CircleCheck, Download, Ear, LayoutTemplate, ListChecks, Loader, RotateCcw, Scale, Search, ShieldCheck, Swords } from "lucide-react";
+import { Circle, CircleCheck, Download, Play, Ear, LayoutTemplate, ListChecks, Loader, RotateCcw, Scale, Search, ShieldCheck, Swords } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { DeskContext, deskLibrary } from "@/desk/library";
+import { DeskContext, deskLibrary, timecode } from "@/desk/library";
 import recorded from "@/generated/runs/paris-tour.json";
 import { patchCue, toVtt } from "@/desk/vtt";
 import type { AgentEvent, Claim, Receipt } from "@/pipeline/types";
@@ -161,20 +161,30 @@ export default function Home() {
     const status = doneFor[name] ? "done" : mine.length ? "working" : "queued";
     const last = mine.at(-1)?.text;
     const perClaim = ["Trace", "Devil", "Editor"].includes(name) && claimTotal;
+    const verb: Record<string, string> = { Trace: "Reading sources", Devil: "Looking for disagreement", Editor: "Ruling" };
     const note =
       status === "queued"
         ? "Waiting"
-        : perClaim
-          ? `${finished ? claimTotal : touched(name)} of ${claimTotal} claims`
-          : readable(last ?? "");
+        : name === "Architect" && !finished
+          ? "Layout ready, fills in as verdicts land"
+          : perClaim
+            ? status === "done"
+              ? `${claimTotal} of ${claimTotal} claims`
+              : `${verb[name]} · ${touched(name)} of ${claimTotal}`
+            : readable(last ?? "");
     return { status, note };
   };
   /** What is happening to one claim right now, from its agents' latest lines. */
-  const claimStatus = (id: string) =>
-    (["Trace", "Devil", "Editor"] as const).map((agent) => {
-      const last = linesFor(agent, id).at(-1)?.text.replace(/^c\d+:\s*/, "");
-      return { agent, text: last ?? (agent === "Editor" ? "Waits for the evidence" : "Starting") , active: !!last };
+  const claimStatus = (id: string) => {
+    const said = (agent: string) => linesFor(agent, id).at(-1)?.text.replace(/^c\d+:\s*/, "");
+    // Devil reports once per claim; Trace is done once the Editor picks the claim up.
+    const done = { Trace: !!said("Editor"), Devil: !!said("Devil"), Editor: /^(contradicted|supported|disputed)/.test(said("Editor") ?? "") };
+    return (["Trace", "Devil", "Editor"] as const).map((agent) => {
+      const text = said(agent);
+      const state = done[agent] ? "done" : text ? "working" : "waiting";
+      return { agent, state, text: text ?? (agent === "Editor" ? "Waits for Trace and Devil" : "Starting") };
     });
+  };
 
   const fixes = claims.filter((c) => c.fix);
   const pending = fixes.filter((c) => !approved.has(c.id) && !kept.has(c.id));
@@ -301,12 +311,21 @@ export default function Home() {
                             <Loader size={12} className="spin" aria-hidden /> Checking
                           </span>
                           <span className="claim-no">Claim {n + 1}</span>
-                          <span className="seek static">{c.start.toFixed(1)}s</span>
+                          <span className="seek static">
+                            <Play size={12} aria-hidden /> {timecode(c.start)}
+                          </span>
                         </div>
                         <p className="said">“{c.said}”</p>
                         <ul className="progress">
                           {claimStatus(c.id).map((p) => (
-                            <li key={p.agent} className={p.active ? "active" : ""}>
+                            <li key={p.agent} className={p.state}>
+                              {p.state === "done" ? (
+                                <CircleCheck size={14} aria-label="done" />
+                              ) : p.state === "working" ? (
+                                <Loader size={14} className="spin" aria-label="working" />
+                              ) : (
+                                <Circle size={14} aria-label="waiting" />
+                              )}
                               <b>{p.agent}</b> {p.text}
                             </li>
                           ))}

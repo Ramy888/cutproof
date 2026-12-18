@@ -536,10 +536,13 @@ summary:focus-visible {
   margin-top: 1px;
 }
 .source-head {
+  line-height: 1.4;
+}
+.source-meta {
   display: flex;
   gap: 8px;
-  align-items: baseline;
-  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 2px;
 }
 .source-head a,
 .source-head > span:first-child {
@@ -762,6 +765,9 @@ summary:focus-visible {
 }
 .seek.static {
   cursor: default;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .progress {
   list-style: none;
@@ -773,8 +779,25 @@ summary:focus-visible {
   font-size: 13px;
   color: var(--faint);
 }
-.progress li.active {
+.progress li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.progress li svg {
+  flex: none;
+}
+.progress li.working {
   color: var(--muted);
+}
+.progress li.working svg {
+  color: var(--accent);
+}
+.progress li.done {
+  color: var(--muted);
+}
+.progress li.done svg {
+  color: var(--green);
 }
 .progress b {
   display: inline-block;

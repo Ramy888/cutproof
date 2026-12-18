@@ -82,7 +82,11 @@ function excerpt(quote: string, terms: string[]) {
   sentences.forEach((x, i) => {
     if (score(x) > score(sentences[best])) best = i;
   });
-  const pick = sentences.slice(best, best + 2).join(" ").trim();
+  const chosen = sentences.slice(best, best + 2);
+  // Scraped pages often end mid-sentence; drop a trailing fragment rather than show "Controv".
+  if (chosen.length > 1 && !/[.!?"”]$/.test(chosen.at(-1)!.trim())) chosen.pop();
+  let pick = chosen.join(" ").trim();
+  if (!/[.!?"”…]$/.test(pick)) pick = pick.replace(/\s+\S*$/, "") + "…";
   return pick.length > 260 ? pick.slice(0, pick.lastIndexOf(" ", 260)) + "…" : pick;
 }
 
@@ -116,6 +120,9 @@ function Changed({ from, to }: { from: string; to: string }) {
   return <>{out}</>;
 }
 
+/** Seconds as the player shows them, e.g. 0:01. */
+export const timecode = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
 const LABEL = { contradicted: "Contradicted", supported: "Supported", disputed: "Unresolved" } as const;
 
 const ClaimTimeline = defineComponent({
@@ -132,6 +139,7 @@ const ClaimTimeline = defineComponent({
           // One numbered entry per page, even when two agents cited it.
           const sources = (c.evidence ?? []).filter((e, i, all) => all.findIndex((x) => x.url === e.url) === i);
           const terms = keyTerms(c.said, c.fix, c.reason);
+          const traced = new Set(sources.filter((e) => e.agent !== "Devil").map((e) => host(e.url)));
           return (
             <li key={c.id} id={`claim-${c.id}`} className={`claim ${c.verdict}${fixed ? " fixed" : ""}`}>
               <div className="claim-head">
@@ -142,8 +150,8 @@ const ClaimTimeline = defineComponent({
                   </span>
                 )}
                 <span className="claim-no">Claim {n + 1}</span>
-                <button className="seek" onClick={() => desk.seek(c.start)} aria-label={`Play from ${c.start.toFixed(1)} seconds`}>
-                  <Play size={12} aria-hidden /> {c.start.toFixed(1)}s
+                <button className="seek" onClick={() => desk.seek(c.start)} aria-label={`Play from ${timecode(c.start)}`}>
+                  <Play size={12} aria-hidden /> {timecode(c.start)}
                 </button>
               </div>
               <p className="said">“{c.said}”</p>
@@ -163,8 +171,14 @@ const ClaimTimeline = defineComponent({
                           ) : (
                             <span>{plain(e.title) || host(e.url)}</span>
                           )}
+                        </div>
+                        <div className="source-meta">
                           <span className="domain">{host(e.url)}</span>
-                          <span className={`found-by ${e.agent.toLowerCase()}`}>{e.agent === "Devil" ? "Independent check" : "Found by Trace"}</span>
+                          {e.agent === "Devil" && !traced.has(host(e.url)) ? (
+                            <span className="found-by devil">Independent check</span>
+                          ) : (
+                            <span className="found-by">{e.agent === "Devil" ? "Second search" : "Found by Trace"}</span>
+                          )}
                         </div>
                         <q>
                           <Highlight text={excerpt(e.quote, terms)} terms={terms} />
