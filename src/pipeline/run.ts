@@ -39,6 +39,7 @@ export async function analyze(clip: string, send: (e: AgentEvent) => void) {
   log("Claims", "Picking out checkable claims…");
   const claims = await findClaims(sentences);
   log("Claims", `${claims.length} claims: ${claims.map((c) => c.kind).join(", ")}`);
+  send({ type: "found", claims: claims.map(({ id, start, said, kind }) => ({ id, start, said, kind })) });
 
   const ruled = await Promise.all(
     claims.map(async (c): Promise<Claim> => {

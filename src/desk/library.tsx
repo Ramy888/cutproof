@@ -1,7 +1,7 @@
 "use client";
 import { createLibrary, defineComponent } from "@openuidev/react-lang";
-import { Check, Play, RotateCcw } from "lucide-react";
-import { createContext, useContext } from "react";
+import { ArrowUpRight, Check, Play, RotateCcw } from "lucide-react";
+import { createContext, useContext, type ReactNode } from "react";
 import { z } from "zod/v4";
 
 export type DeskApi = {
@@ -58,19 +58,62 @@ const plain = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const short = (s: string, n = 220) => (s.length > n ? s.slice(0, s.lastIndexOf(" ", n)) + "…" : s);
+/** Words that carry the claim: numbers and names from what was said, the fix and the ruling. */
+function keyTerms(...texts: string[]) {
+  const terms = new Set<string>();
+  for (const t of texts)
+    for (const w of t.match(/\d[\d,.]*\d|\d|\p{Lu}[\p{L}'-]{2,}/gu) ?? [])
+      if (!/^(The|It|This|That|Multiple|Evidence|Sources?|Today)$/.test(w)) terms.add(w);
+  return [...terms];
+}
 
-/** The fix with the words it changes marked, so a one-digit correction is easy to see. */
+/** Matches a key term only as a whole word or number, so "7" never matches inside "75%". */
+const termRe = (terms: string[], flags = "u") =>
+  new RegExp(`(?<![\\p{L}\\p{N}])(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}\\p{N}%])`, flags);
+
+/** The one or two sentences of a page that best support the ruling, not the page's opening text. */
+function excerpt(quote: string, terms: string[]) {
+  const text = plain(quote);
+  // Split only where a new sentence starts, so "6.2 million" stays whole.
+  const sentences = text.split(/(?<=[.!?])\s+(?=[\p{Lu}"“‘(])/u);
+  // Numbers decide most claims, so they count three times a name.
+  const score = (x: string) => terms.reduce((n, t) => n + (termRe([t]).test(x) ? (/\d/.test(t) ? 3 : 1) : 0), 0);
+  let best = 0;
+  sentences.forEach((x, i) => {
+    if (score(x) > score(sentences[best])) best = i;
+  });
+  const pick = sentences.slice(best, best + 2).join(" ").trim();
+  return pick.length > 260 ? pick.slice(0, pick.lastIndexOf(" ", 260)) + "…" : pick;
+}
+
+/** Marks the key terms inside an excerpt. */
+function Highlight({ text, terms }: { text: string; terms: string[] }) {
+  if (!terms.length) return <>{text}</>;
+  return <>{text.split(termRe(terms, "gu")).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>;
+}
+
+/** The fix with the changed words marked as one run each; punctuation stays outside the mark. */
 function Changed({ from, to }: { from: string; to: string }) {
   const norm = (w: string) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
   const before = new Set(from.split(/\s+/).map(norm));
-  return (
-    <>
-      {to.split(/(\s+)/).map((w, i) =>
-        /\s/.test(w) || before.has(norm(w)) ? w : <mark key={i}>{w}</mark>,
-      )}
-    </>
-  );
+  const words = to.split(/\s+/);
+  const out: ReactNode[] = [];
+  let run: string[] = [];
+  const flush = (k: number) => {
+    if (!run.length) return;
+    const joined = run.join(" ");
+    const tail = joined.match(/[.,;:!?]+$/)?.[0] ?? "";
+    out.push(<mark key={k}>{joined.slice(0, joined.length - tail.length)}</mark>, tail + " ");
+    run = [];
+  };
+  words.forEach((w, i) => {
+    if (before.has(norm(w))) {
+      flush(i);
+      out.push(w + " ");
+    } else run.push(w);
+  });
+  flush(words.length);
+  return <>{out}</>;
 }
 
 const LABEL = { contradicted: "Contradicted", supported: "Supported", disputed: "Unresolved" } as const;
@@ -88,13 +131,16 @@ const ClaimTimeline = defineComponent({
           const kept = desk.kept.has(c.id);
           // One numbered entry per page, even when two agents cited it.
           const sources = (c.evidence ?? []).filter((e, i, all) => all.findIndex((x) => x.url === e.url) === i);
+          const terms = keyTerms(c.said, c.fix, c.reason);
           return (
-            <li key={c.id} className={`claim ${fixed ? "fixed" : c.verdict}`}>
+            <li key={c.id} id={`claim-${c.id}`} className={`claim ${c.verdict}${fixed ? " fixed" : ""}`}>
               <div className="claim-head">
-                <span className={`pill ${fixed ? "fixed" : c.verdict}`}>
-                  {fixed && <Check size={13} strokeWidth={2.5} aria-hidden />}
-                  {fixed ? "Fixed" : LABEL[c.verdict]}
-                </span>
+                <span className={`pill ${c.verdict}`}>{LABEL[c.verdict]}</span>
+                {fixed && (
+                  <span className="pill fixed">
+                    <Check size={13} strokeWidth={2.5} aria-hidden /> Fixed
+                  </span>
+                )}
                 <span className="claim-no">Claim {n + 1}</span>
                 <button className="seek" onClick={() => desk.seek(c.start)} aria-label={`Play from ${c.start.toFixed(1)} seconds`}>
                   <Play size={12} aria-hidden /> {c.start.toFixed(1)}s
@@ -112,13 +158,17 @@ const ClaimTimeline = defineComponent({
                           {/^https?:\/\//.test(e.url) ? (
                             <a href={e.url} target="_blank" rel="noreferrer">
                               {plain(e.title) || host(e.url)}
+                              <ArrowUpRight size={13} aria-hidden />
                             </a>
                           ) : (
                             <span>{plain(e.title) || host(e.url)}</span>
                           )}
                           <span className="domain">{host(e.url)}</span>
+                          <span className={`found-by ${e.agent.toLowerCase()}`}>{e.agent === "Devil" ? "Independent check" : "Found by Trace"}</span>
                         </div>
-                        <q>{short(plain(e.quote))}</q>
+                        <q>
+                          <Highlight text={excerpt(e.quote, terms)} terms={terms} />
+                        </q>
                       </div>
                     </li>
                   ))}

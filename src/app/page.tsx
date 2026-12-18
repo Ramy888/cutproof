@@ -10,17 +10,19 @@ import type { AgentEvent, Claim, Receipt } from "@/pipeline/types";
 type Line = { agent: string; text: string };
 type Mode = { live: boolean; recordedAt?: string };
 type Stage = "idle" | "running" | "done" | "error";
+type Found = Extract<AgentEvent, { type: "found" }>["claims"];
 
 const AGENTS = [
-  { name: "Ear", job: "Transcribes the narration", Icon: Ear },
-  { name: "Claims", job: "Finds every checkable fact", Icon: ListChecks },
-  { name: "Trace", job: "Searches and reads sources", Icon: Search },
-  { name: "Devil", job: "Hunts for disagreement elsewhere", Icon: Swords },
-  { name: "Editor", job: "Rules only from cited evidence", Icon: Scale },
-  { name: "Architect", job: "Lays out this desk in OpenUI", Icon: LayoutTemplate },
+  { name: "Ear", job: "Transcribes the narration", by: "AssemblyAI", Icon: Ear },
+  { name: "Claims", job: "Finds every checkable fact", by: "Nebius", Icon: ListChecks },
+  { name: "Trace", job: "Searches and reads sources", by: "Monid", Icon: Search },
+  { name: "Devil", job: "Hunts for disagreement elsewhere", by: "Monid", Icon: Swords },
+  { name: "Editor", job: "Rules only from cited evidence", by: "Nebius", Icon: Scale },
+  { name: "Architect", job: "Lays out this desk in OpenUI", by: "Nebius", Icon: LayoutTemplate },
 ] as const;
 
 const recordedLabel = new Date(recorded.recordedAt).toUTCString().slice(5, 22) + " UTC";
+const recordedDay = new Date(recorded.recordedAt).toUTCString().slice(5, 16);
 // Log lines name claims c1…cN; people read "Claim 1".
 const readable = (t: string) => t.replace(/^c(\d+):\s*/, "Claim $1 · ");
 
@@ -29,6 +31,7 @@ export default function Home() {
   const [lines, setLines] = useState<Line[]>([]);
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [claims, setClaims] = useState<Claim[]>([]);
+  const [found, setFound] = useState<Found>([]);
   const [program, setProgram] = useState("");
   const [heard, setHeard] = useState(false);
   const [vtt, setVtt] = useState("WEBVTT\n");
@@ -55,7 +58,8 @@ export default function Home() {
     else if (e.type === "transcript") {
       setVtt(toVtt(e.sentences));
       setHeard(true);
-    } else if (e.type === "claims") setClaims(e.claims);
+    } else if (e.type === "found") setFound(e.claims);
+    else if (e.type === "claims") setClaims(e.claims);
     else if (e.type === "program") setProgram(e.program);
     else if (e.type === "error") throw new Error(e.text);
   }
@@ -90,6 +94,7 @@ export default function Home() {
     setLines([]);
     setReceipts([]);
     setClaims([]);
+    setFound([]);
     setProgram("");
     setHeard(false);
     setVtt("WEBVTT\n");
@@ -138,30 +143,41 @@ export default function Home() {
 
   // Each agent's state comes from the events it has produced.
   const finished = stage === "done";
-  const claimTotal = Number(lines.find((l) => l.agent === "Claims" && /^\d+ claims/.test(l.text))?.text.match(/^\d+/)?.[0] ?? 0);
-  const doneFor = {
+  const claimTotal = found.length;
+  const linesFor = (agent: string, id?: string) =>
+    lines.filter((l) => l.agent === agent && (!id || l.text.startsWith(`${id}:`)));
+  const touched = (agent: string) => new Set(linesFor(agent).map((l) => l.text.match(/^c(\d+):/)?.[1]).filter(Boolean)).size;
+  // Trace hands each claim to the Editor, so a claim the Editor has started is one Trace has finished.
+  const doneFor: Record<string, boolean> = {
     Ear: heard,
     Claims: claimTotal > 0,
-    Trace: finished,
-    Devil: finished,
+    Trace: finished || (claimTotal > 0 && touched("Editor") === claimTotal),
+    Devil: finished || (claimTotal > 0 && touched("Devil") === claimTotal),
     Editor: finished,
     Architect: program !== "",
-  } as Record<string, boolean>;
+  };
   const agentState = (name: string) => {
-    const mine = lines.filter((l) => l.agent === name);
+    const mine = linesFor(name);
     const status = doneFor[name] ? "done" : mine.length ? "working" : "queued";
-    const touched = new Set(mine.map((l) => l.text.match(/^c(\d+):/)?.[1]).filter(Boolean)).size;
     const last = mine.at(-1)?.text;
+    const perClaim = ["Trace", "Devil", "Editor"].includes(name) && claimTotal;
     const note =
       status === "queued"
         ? "Waiting"
-        : ["Trace", "Devil", "Editor"].includes(name) && claimTotal
-          ? `${finished ? claimTotal : touched} of ${claimTotal} claims${last && !finished ? ` · ${readable(last).replace(/^Claim \d+ · /, "")}` : ""}`
+        : perClaim
+          ? `${finished ? claimTotal : touched(name)} of ${claimTotal} claims`
           : readable(last ?? "");
     return { status, note };
   };
+  /** What is happening to one claim right now, from its agents' latest lines. */
+  const claimStatus = (id: string) =>
+    (["Trace", "Devil", "Editor"] as const).map((agent) => {
+      const last = linesFor(agent, id).at(-1)?.text.replace(/^c\d+:\s*/, "");
+      return { agent, text: last ?? (agent === "Editor" ? "Waits for the evidence" : "Starting") , active: !!last };
+    });
 
   const fixes = claims.filter((c) => c.fix);
+  const pending = fixes.filter((c) => !approved.has(c.id) && !kept.has(c.id));
   const count = (v: Claim["verdict"]) => claims.filter((c) => c.verdict === v).length;
   const errors = lines.filter((l) => l.agent === "Desk");
 
@@ -174,7 +190,8 @@ export default function Home() {
         CUTPROOF
       </div>
       <span className="replay-pill" title="Visitors replay a real recorded run in the browser, so no new searches are paid for.">
-        Replay of a real run · {recordedLabel}
+        <span className="long">Replay of a real run · {recordedLabel}</span>
+        <span className="short">Replay · {recordedDay}</span>
       </span>
     </header>
   );
@@ -208,12 +225,13 @@ export default function Home() {
           <section className="how" aria-label="The agents">
             <h2>The desk</h2>
             <ol className="roster">
-              {AGENTS.map(({ name, job, Icon }) => (
+              {AGENTS.map(({ name, job, by, Icon }) => (
                 <li key={name}>
                   <Icon size={18} aria-hidden />
                   <div>
                     <b>{name}</b>
                     <span>{job}</span>
+                    <small>{by}</small>
                   </div>
                 </li>
               ))}
@@ -239,12 +257,17 @@ export default function Home() {
                     {count("contradicted")} contradicted · {count("supported")} supported
                     {count("disputed") ? ` · ${count("disputed")} unresolved` : ""} · {approved.size} of {fixes.length} fixes approved
                   </p>
+                  {pending.length > 0 && (
+                    <a className="pending" href={`#claim-${pending[0].id}`}>
+                      {pending.length === 1 ? "1 fix needs your decision" : `${pending.length} fixes need your decision`} →
+                    </a>
+                  )}
                 </div>
                 <div className="summary-actions">
                   <button className="btn ghost" onClick={start}>
                     <RotateCcw size={14} aria-hidden /> Run again
                   </button>
-                  <a className="btn primary" href={vttUrl} download="paris-tour.corrected.vtt">
+                  <a className={`btn ${pending.length ? "ghost" : "primary"}`} href={vttUrl} download="paris-tour.corrected.vtt">
                     <Download size={14} aria-hidden /> Download subtitles
                   </a>
                 </div>
@@ -269,14 +292,34 @@ export default function Home() {
             </DeskContext.Provider>
           ) : (
             stage === "running" && (
-              <ol className="claims" aria-hidden>
-                {Array.from({ length: claimTotal || 3 }, (_, i) => (
-                  <li key={i} className="claim skeleton">
-                    <span />
-                    <span />
-                    <span />
-                  </li>
-                ))}
+              <ol className="claims">
+                {found.length
+                  ? found.map((c, n) => (
+                      <li key={c.id} className="claim checking">
+                        <div className="claim-head">
+                          <span className="pill checking">
+                            <Loader size={12} className="spin" aria-hidden /> Checking
+                          </span>
+                          <span className="claim-no">Claim {n + 1}</span>
+                          <span className="seek static">{c.start.toFixed(1)}s</span>
+                        </div>
+                        <p className="said">“{c.said}”</p>
+                        <ul className="progress">
+                          {claimStatus(c.id).map((p) => (
+                            <li key={p.agent} className={p.active ? "active" : ""}>
+                              <b>{p.agent}</b> {p.text}
+                            </li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))
+                  : Array.from({ length: 3 }, (_, i) => (
+                      <li key={i} className="claim skeleton" aria-hidden>
+                        <span />
+                        <span />
+                        <span />
+                      </li>
+                    ))}
               </ol>
             )
           )}
@@ -289,26 +332,32 @@ export default function Home() {
               <span className="muted">{finished ? "All six finished" : `${AGENTS.filter((a) => doneFor[a.name]).length} of 6 done`}</span>
             </summary>
             <ol className="timeline">
-              {AGENTS.map(({ name, Icon }) => {
-                const { status, note } = agentState(name);
-                return (
-                  <li key={name} className={status}>
-                    <span className="status" aria-label={status}>
-                      {status === "done" ? (
-                        <CircleCheck size={18} aria-hidden />
-                      ) : status === "working" ? (
-                        <Loader size={18} className="spin" aria-hidden />
-                      ) : (
-                        <Icon size={18} aria-hidden />
-                      )}
-                    </span>
-                    <div>
-                      <b>{name}</b>
-                      <span>{note}</span>
-                    </div>
-                  </li>
-                );
-              })}
+              {[["Ear"], ["Claims"], ["Trace", "Devil"], ["Editor"], ["Architect"]].map((step) => (
+                <li key={step.join()} className={`step ${step.length > 1 ? "pair" : ""} ${step[0] === "Architect" ? "parallel" : ""}`}>
+                  {step.map((name) => {
+                    const { Icon } = AGENTS.find((a) => a.name === name)!;
+                    const { status, note } = agentState(name);
+                    return (
+                      <div key={name} className={`agent-row ${status}`}>
+                        <span className="status" aria-label={status}>
+                          {status === "done" ? (
+                            <CircleCheck size={18} aria-hidden />
+                          ) : status === "working" ? (
+                            <Loader size={18} className="spin" aria-hidden />
+                          ) : (
+                            <Icon size={18} aria-hidden />
+                          )}
+                        </span>
+                        <div>
+                          <b>{name}</b>
+                          <span>{note}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {step[0] === "Architect" && <p className="step-note">Runs alongside the others and lays out the results</p>}
+                </li>
+              ))}
             </ol>
           </details>
         </section>

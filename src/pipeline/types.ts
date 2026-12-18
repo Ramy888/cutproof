@@ -36,6 +36,7 @@ export type AgentEvent =
   | { type: "log"; agent: string; text: string }
   | { type: "receipt"; receipt: Receipt }
   | { type: "transcript"; sentences: Sentence[] }
+  | { type: "found"; claims: Pick<Claim, "id" | "start" | "said" | "kind">[] }
   | { type: "claims"; claims: Claim[] }
   | { type: "program"; program: string }
   | { type: "error"; text: string }
