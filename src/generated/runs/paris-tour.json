@@ -76,21 +76,6 @@
    }
   },
   {
-   "at": 9161,
-   "event": {
-    "type": "log",
-    "agent": "Architect",
-    "text": "Desk layout written and checked"
-   }
-  },
-  {
-   "at": 9161,
-   "event": {
-    "type": "program",
-    "program": "root = Desk(\"paris-tour.mp4 — Fact-Check Desk\", timeline, receipts)\nclaims = Query(\"list_claims\", {}, {\"rows\":[]})\nreceiptRows = Query(\"list_receipts\", {}, {\"rows\":[]})\ntimeline = ClaimTimeline(@Sort(claims.rows, \"start\", \"asc\"))\nreceipts = Receipts(receiptRows.rows)"
-   }
-  },
-  {
    "at": 19812,
    "event": {
     "type": "log",
@@ -107,33 +92,46 @@
       "id": "c1",
       "start": 1.25,
       "said": "The Eiffel Tower is repainted every 20 years",
-      "kind": "number"
+      "kind": "number",
+      "source": "screen"
      },
      {
       "id": "c2",
       "start": 1.94,
       "said": "The Eiffel Tower opened to the public in 1899.",
-      "kind": "date"
+      "kind": "date",
+      "source": "speech"
      },
      {
       "id": "c3",
       "start": 5.43,
       "said": "It stands about 330 meters tall.",
-      "kind": "number"
+      "kind": "number",
+      "source": "speech"
      },
      {
       "id": "c4",
       "start": 8.19,
       "said": "It was designed by Gustave Eiffel alone, without any help.",
-      "kind": "attribution"
+      "kind": "attribution",
+      "source": "speech"
      },
      {
       "id": "c5",
       "start": 11.77,
       "said": "Today, around 7 million people visit it every year.",
-      "kind": "number"
+      "kind": "number",
+      "source": "speech"
      }
     ]
+   }
+  },
+  {
+   "at": 19812,
+   "event": {
+    "type": "log",
+    "agent": "Architect",
+    "text": "Laying out the desk for these claims…"
    }
   },
   {
@@ -453,6 +451,46 @@
    }
   },
   {
+   "at": 28800,
+   "event": {
+    "type": "ruled",
+    "claim": {
+     "id": "c3",
+     "start": 5.43,
+     "end": 7.95,
+     "said": "It stands about 330 meters tall.",
+     "kind": "number",
+     "verdict": "supported",
+     "reason": "Reliable sources, including Wikipedia and the Eiffel Tower's official site, give the tower's current height as 330 meters (1,083 feet), so the approximate claim is accurate.",
+     "fix": "",
+     "evidence": [
+      {
+       "agent": "Trace",
+       "provider": "tavily",
+       "url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+       "title": "Eiffel Tower - Wikipedia",
+       "quote": "The tower is 330 metres (1,083 ft) tall,[\\[9\\]](#cite_note-9) about the same height as an 81-storey building, and the tallest structure in Paris. Its base is square, measuring 125 metres (410 ft) on each side. During its construction, the Eiffel Tower surpassed the Washington Monument to become by far the tallest human-made structure in the world, a title it held for 41 years until the Chrysler Building in New York City was finished in 1930. It was the first structure in the world to surpass bot"
+      },
+      {
+       "agent": "Devil",
+       "provider": "exa",
+       "url": "https://www.toureiffel.paris/en/the-monument/key-figures",
+       "title": "Eiffel Tower information : facts, height in feet, weight, ...",
+       "quote": "# The Eiffel Tower Facts, Height & Weight An object of discord, desire and fascination, the Eiffel Tower never fails to impress. Discover its key facts and figures and the history behind them. Main figures | Current height | 1,083 feet | | --- | --- | | Original height without the antennas | 1,024 feet | | Total width | 410 feet (on the ground) | | Width of a pillar | 82 feet (on the ground) |"
+      },
+      {
+       "agent": "Devil",
+       "provider": "exa",
+       "url": "https://www.toureiffel.paris/en/news/events/eiffel-tower-grows-330-meters-tall",
+       "title": "The Eiffel Tower grows again : 330 meters high - The Eiffel Tower",
+       "quote": "# The Eiffel Tower grows to 330 meters tall! With the installation of a new digital terrestrial radio antenna by TDF, the Tower will grow by 6 meters (20 feet). March 15, 2022, marks a historic date for the Eiffel Tower, which has always played its part in major innovations in radio and television. The Eiffel Tower will grow to a height of 330 meters (1,083 feet) with the installation of a 6 meters radio antenna by TDF in preparation for DAB+ digital radio broadcasting. Watch the spectacular ope"
+      }
+     ],
+     "source": "speech"
+    }
+   }
+  },
+  {
    "at": 30145,
    "event": {
     "type": "receipt",
@@ -483,11 +521,78 @@
    }
   },
   {
+   "at": 31698,
+   "event": {
+    "type": "ruled",
+    "claim": {
+     "id": "c4",
+     "start": 8.19,
+     "end": 11.51,
+     "said": "It was designed by Gustave Eiffel alone, without any help.",
+     "kind": "attribution",
+     "verdict": "contradicted",
+     "reason": "Reliable sources show the design was a collaborative effort by Gustave Eiffel with engineers Maurice Koechlin and Émile Nouguier and architect Stephen Sauvestre, not Eiffel alone.",
+     "fix": "It was designed by Gustave Eiffel with engineers Maurice Koechlin and Émile Nouguier and architect Stephen Sauvestre.",
+     "evidence": [
+      {
+       "agent": "Trace",
+       "provider": "tavily",
+       "url": "https://www.toureiffel.paris/en/the-monument/history",
+       "title": "Eiffel Tower history, architecture, design & construction",
+       "quote": "Bolting the joint of two crossbowmen The challenge was to \"study the feasibility of building an iron tower on the Champ-de-Mars with a square base, 125 meters (410 feet) across and 300 meters (984 feet) tall\". Selected from among 107 projects, it was that of Gustave Eiffel, an entrepreneur, Maurice Koechlin and Emile Nouguier, both engineers, and Stephen Sauvestre, an architect, that was accepted. Emile Nouguier and Maurice Koechlin, the two chief engineers in Eiffel's company, had the idea for "
+      },
+      {
+       "agent": "Trace",
+       "provider": "tavily",
+       "url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+       "title": "Eiffel Tower - Wikipedia",
+       "quote": "The design of the Eiffel Tower is attributed to Maurice Koechlin and Émile Nouguier, two senior engineers working for the Compagnie des Établissements Eiffel. It was envisaged after discussion about a suitable centrepiece for the proposed 1889 Exposition Universelle, a world's fair to celebrate the centennial of the French Revolution. In May 1884, working at home, Koechlin made a sketch of their idea, described by him as \"a great pylon, consisting of four lattice girders standing apart at the ba"
+      },
+      {
+       "agent": "Devil",
+       "provider": "exa",
+       "url": "https://www.toureiffel.paris/en/news/130-years/how-was-eiffel-tower-invented",
+       "title": "How the Eiffel Tower was invented - Eiffel Tower official Website",
+       "quote": "# How was the Eiffel Tower invented? Discover how the 984-ft (300m) tall Tower project was really born and who, behind Gustave Eiffel, were the inventors of the Tower. By Bertrand Lemoine. One would think that the tower named after its famous builder was naturally invented by him. But Gustave Eiffel, an engineer with a degree from the École Centrale de Paris and a daring steel construction contractor, was not the one who had the idea of building a 984-ft (300m) tall tower. In May 1884, the Eiffe"
+      }
+     ],
+     "source": "speech"
+    }
+   }
+  },
+  {
    "at": 32296,
    "event": {
     "type": "log",
     "agent": "Editor",
     "text": "c1: contradicted"
+   }
+  },
+  {
+   "at": 32296,
+   "event": {
+    "type": "ruled",
+    "claim": {
+     "id": "c1",
+     "start": 1.25,
+     "end": 1.25,
+     "said": "The Eiffel Tower is repainted every 20 years",
+     "kind": "number",
+     "verdict": "contradicted",
+     "reason": "The official SETE figures state that painting campaigns occur every 7 years on average, not every 20 years.",
+     "fix": "The Eiffel Tower is repainted about every 7 years",
+     "evidence": [
+      {
+       "agent": "Devil",
+       "provider": "exa",
+       "url": "https://sete.toureiffel.paris/sites/default/files/2023-05/DPtourEiffel_2022_ENG.pdf",
+       "title": "THE EIFFEL TOWER",
+       "quote": "# A few numbers ... **20** The number of years it was sup- posed to exist. It was saved by the science experiments encour- aged by Eiffel, particularly the first radio transmissions, then telecommunications. **7** The average number of years between painting campaigns. ... Painting the Tower: a sizable challenge! ... ## An enormous structure, guarantor of the Tower’s durability The Eiffel Tower is made from puddle iron, a material with almost infinite longevity as long as it is regularly repaint"
+      }
+     ],
+     "source": "screen",
+     "english": "Did you know? The Eiffel Tower is repainted every 20 years"
+    }
    }
   },
   {
@@ -499,11 +604,84 @@
    }
   },
   {
+   "at": 32561,
+   "event": {
+    "type": "ruled",
+    "claim": {
+     "id": "c2",
+     "start": 1.94,
+     "end": 5.23,
+     "said": "The Eiffel Tower opened to the public in 1899.",
+     "kind": "date",
+     "verdict": "contradicted",
+     "reason": "The official Eiffel Tower site states the Tower opened to the public on May 15, 1889, not 1899.",
+     "fix": "The Eiffel Tower opened to the public in 1889.",
+     "evidence": [
+      {
+       "agent": "Trace",
+       "provider": "tavily",
+       "url": "https://www.toureiffel.paris/en/news/history-and-culture/when-eiffel-tower-was-subject-controversy",
+       "title": "When the Eiffel Tower was a subject of controversy",
+       "quote": "Image 6: Photo of the 1889 World Exhibition The Tower opened to the public on May 15, 1889 and was immediately a grand success, triumphantly welcomed by crowds of people, French and international, sweeping away all previous controversy. Some of the disparaging artists even made public apologies. And the Tower was definitively adopted into the hearts of Parisians, proud of this symbol of modernity. It became the icon of Paris. ## Gustave Eiffel’s final battles to permanently safeguard his Tower ["
+      },
+      {
+       "agent": "Devil",
+       "provider": "exa",
+       "url": "https://www.toureiffel.paris/en/news/history-and-culture/15-essential-things-know-about-eiffel-tower",
+       "title": "15 essential things to know about the Eiffel Tower",
+       "quote": "## Why was the Eiffel Tower built? The Eiffel Tower was built to be one the main attractions at the Paris World's Fair in 1889. That year, the World's Fair covered the entire Champ de Mars in Paris and its focus was the vast constructions in iron and steel that were the great industrial advancement of that time. First called the 300-meter Tower, it soon took the name of the man who built it, Gustave Eiffel. The Tower opened to the public the same day as the World's Fair, on May 15, 1889. Controv"
+      },
+      {
+       "agent": "Devil",
+       "provider": "exa",
+       "url": "https://www.toureiffel.paris/en/news/130-years/tower-highlight-1889-world-exhibition",
+       "title": "The Tower as the highlight of the 1889 World Exhibition - Eiffel Tower",
+       "quote": "# The Tower as the highlight of the 1889 World Exhibition The 1889 World Exhibition is at the origin of the Eiffel Tower. Open to the public on May 15, 1889, the Tower, as the Fair’s main attraction, stunned the world with its dimensions and bold construction. By Bertrand Lemoine. ... The imposing and revolutionary Eiffel Tower sits on the banks of the Seine, across from the Exhibition. This remains the crowning highlight as it encounters endless success and recognition, receiving more than two "
+      }
+     ],
+     "source": "speech"
+    }
+   }
+  },
+  {
    "at": 34178,
    "event": {
     "type": "log",
     "agent": "Editor",
     "text": "c5: supported"
+   }
+  },
+  {
+   "at": 34178,
+   "event": {
+    "type": "ruled",
+    "claim": {
+     "id": "c5",
+     "start": 11.77,
+     "end": 14.91,
+     "said": "Today, around 7 million people visit it every year.",
+     "kind": "number",
+     "verdict": "supported",
+     "reason": "Official Eiffel Tower figures report almost 7 million annual visitors and over 6.75 million entries in 2025, so \"around 7 million\" is within the approximate tolerance.",
+     "fix": "",
+     "evidence": [
+      {
+       "agent": "Trace",
+       "provider": "tavily",
+       "url": "https://www.toureiffel.paris/en/the-monument/key-figures",
+       "title": "Eiffel Tower information : facts, height in feet, weight, ...",
+       "quote": "## The most visited monument in the world As France’s symbol in the world, and the showcase of Paris, today it welcomes almost 7 million visitors a year (around 75% of whom are foreigners), making it the most visited monument that you have to pay for in the world. A universal Tower of Babel, almost 300 million visitors regardless of age or origin have come from all over the planet to see it since its opening in 1889. Visitors a year 7 000 000 View from the Eiffel Tower Interior lighting of the T"
+      },
+      {
+       "agent": "Devil",
+       "provider": "exa",
+       "url": "https://sete.toureiffel.paris/en/press/press-releases/exceptional-year-visitor-numbers-eiffel-tower",
+       "title": "An exceptional year for visitor numbers at the Eiffel Tower",
+       "quote": "# An exceptional year for visitor numbers at the Eiffel Tower Wednesday 7 january 2026 ## In 2025, some 10 million visitors came to the Eiffel Tower forecourt, which is free to access. Over 6.75 million visitors entered the various levels of the monument, representing close to 450,000 more visitors compared to the previous year. This trend can be explained by better management of visitor flows, optimal weather conditions, the post-Olympic and Paralympic Games effect, and the reopening of Notre D"
+      }
+     ],
+     "source": "speech"
+    }
    }
   },
   {
@@ -665,7 +843,22 @@
    }
   },
   {
-   "at": 34178,
+   "at": 35088,
+   "event": {
+    "type": "log",
+    "agent": "Architect",
+    "text": "Desk layout written and checked"
+   }
+  },
+  {
+   "at": 35088,
+   "event": {
+    "type": "program",
+    "program": "root = Desk(\"paris-tour.mp4 — fact-check desk\", [speechFixes, screenClaims, pictureClaims, speechOk], receipts)\n\nclaims = Query(\"list_claims\", {}, {rows: []}, 1)\nreceiptsData = Query(\"list_receipts\", {}, {rows: []}, 1)\n\nspeechRows = @Sort(@Filter(claims.rows, \"source\", \"==\", \"speech\"), \"start\", \"asc\")\nspeechFixRows = @Filter(speechRows, \"verdict\", \"!=\", \"supported\")\nspeechOkRows = @Filter(speechRows, \"verdict\", \"==\", \"supported\")\nscreenRows = @Sort(@Filter(claims.rows, \"source\", \"==\", \"screen\"), \"start\", \"asc\")\npictureRows = @Sort(@Filter(claims.rows, \"source\", \"==\", \"picture\"), \"start\", \"asc\")\n\nspeechFixes = ClaimList(\"Spoken lines to decide\", speechFixRows, \"Narration, in video order — this is the part you can settle from this desk. A contradicted or disputed line comes with a proposed subtitle line: approve it and the fix goes into the subtitles, or keep the original wording if you disagree. Lines still being checked will settle here as the agents report.\")\n\nscreenClaims = ClaimList(\"Captions burned into the picture\", screenRows, \"Words that are part of the footage itself. These are fixed in the video edit, not in the subtitles, so read the verdict and pass it to the edit. Lines still being checked will settle here.\")\n\npictureClaims = ClaimList(\"What the footage shows\", pictureRows, \"Claims about what is actually on screen. These are fixed in the video edit, not in the subtitles. Lines still being checked will settle here.\")\n\nspeechOk = ClaimList(\"Spoken lines that check out\", speechOkRows, \"Narration the evidence supports. Nothing to approve here — leave the subtitles as they are.\")\n\nreceipts = Receipts(receiptsData.rows)"
+   }
+  },
+  {
+   "at": 35088,
    "event": {
     "type": "done",
     "cost": 0.039400000000000004

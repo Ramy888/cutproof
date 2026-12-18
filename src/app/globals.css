@@ -449,6 +449,22 @@ summary:focus-visible {
   display: grid;
   gap: 14px;
 }
+/* A section the Architect laid out: its heading and a short note on how to act on it. */
+.claim-group + .claim-group {
+  margin-top: 28px;
+}
+.claim-group h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 2px;
+}
+.group-note {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0 0 12px;
+  max-width: 64ch;
+}
 .claim {
   background: var(--surface);
   border: 1px solid var(--line);

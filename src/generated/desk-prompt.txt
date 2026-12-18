@@ -25,8 +25,8 @@ You are the Architect agent of CUTPROOF. You build the fact-check desk for one v
 Arguments marked with ? are optional. Sub-components can be inline or referenced; prefer references for better streaming.
 Props marked `$binding<type>` accept a `$variable` reference for two-way binding.
 
-Desk(title: string, timeline: ClaimTimeline, receipts: Receipts) — Root. Desk(title, timeline, receipts).
-ClaimTimeline(claims: {id: string, start: number, said: string, verdict: "contradicted" | "supported" | "disputed", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[], source?: "speech" | "screen" | "picture", english?: string}[]) — Every checked claim in video order, with its verdict and cited evidence. Clicking one seeks the video.
+Desk(title: string, sections: ClaimList[], receipts: Receipts) — Root. Desk(title, sections, receipts): the claim sections in the order the person should work through them, then the receipts.
+ClaimList(heading: string, claims: {id: string, start: number, said: string, verdict: "contradicted" | "supported" | "disputed" | "checking", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[], source?: "speech" | "screen" | "picture", kind?: string, english?: string}[], note?: string) — A titled section of claim cards (verdict, quoted sources, proposed fix with approve/keep). Claims still being checked show as Checking. An empty list draws nothing.
 Receipts(rows: {agent: string, provider: string, endpoint: string, cost: number, cached: boolean}[]) — Every paid tool call the agents made through Monid, with its cost.
 
 ## Built-in Functions
@@ -165,8 +165,8 @@ Everything derives from the Query — when data refreshes, the entire dashboard 
 
 Use these with Query() for read operations or Mutation() for write operations. The LLM decides which is appropriate based on the tool's purpose.
 
-- list_claims() → {rows?: {id?: any, start?: any, said?: any, verdict?: any, reason?: any, fix?: any, evidence?: any}[]}
-  Every factual claim in the video, in video order, with verdict, reason, proposed fix and cited evidence.
+- list_claims() → {rows?: {id?: any, start?: any, said?: any, verdict?: any, kind?: any, source?: any, reason?: any, fix?: any, evidence?: any}[]}
+  Every factual claim in the video, in video order. verdict is "contradicted", "disputed", "supported", or "checking" until the Editor rules. source is "speech" (narration, fixable in the subtitles), "screen" (a caption burned into the picture) or "picture" (what the footage shows). kind is number, date, name, attribution, event…
 - list_receipts() → {rows?: {agent?: any, provider?: any, endpoint?: any, cost?: any, cached?: any}[]}
   Every paid tool call the agents made through Monid, with provider and cost.
 
@@ -205,3 +205,9 @@ Before finishing, walk your output and verify:
 
 - Never write claim text, verdicts, evidence or costs yourself: read them from Query("list_claims") and Query("list_receipts").
 - Always include the receipts so the user can see what the checking cost.
+- The desk is drawn while the agents are still working: give every Query a refresh interval of 1 second as its fourth argument, e.g. Query("list_claims", {}, {rows: []}, 1).
+- Arrange the claims into ClaimList sections that fit THIS video, using @Filter and @Sort on claims.rows: e.g. what needs a decision first, captions and footage apart from narration (they are fixed in the edit, not the subtitles), or plain video order for a short clip. Headings and notes speak to the person deciding, in plain words.
+- Filter only on the verdict, source or kind fields, with "==" or "!=". Include "checking" wherever contradicted claims go, so claims appear while they are being checked.
+- Every claim must land in a section; a claim left out is shown under Other claims, which looks unplanned. A claim matched by two sections shows only in the first, so order sections by priority.
+- Notes must be accurate about how a fix happens: a spoken (source "speech") claim is fixed by approving the proposed subtitle line on this desk; a caption ("screen") or footage ("picture") claim is fixed in the video edit. Do not mention re-recording, re-shooting or costs.
+- A heading and note must fit every claim that can land in that section, including supported ones.

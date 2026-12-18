@@ -2,12 +2,12 @@
   "root": "Desk",
   "components": {
     "Desk": {
-      "signature": "Desk(title: string, timeline: ClaimTimeline, receipts: Receipts)",
-      "description": "Root. Desk(title, timeline, receipts)."
+      "signature": "Desk(title: string, sections: ClaimList[], receipts: Receipts)",
+      "description": "Root. Desk(title, sections, receipts): the claim sections in the order the person should work through them, then the receipts."
     },
-    "ClaimTimeline": {
-      "signature": "ClaimTimeline(claims: {id: string, start: number, said: string, verdict: \"contradicted\" | \"supported\" | \"disputed\", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[], source?: \"speech\" | \"screen\" | \"picture\", english?: string}[])",
-      "description": "Every checked claim in video order, with its verdict and cited evidence. Clicking one seeks the video."
+    "ClaimList": {
+      "signature": "ClaimList(heading: string, claims: {id: string, start: number, said: string, verdict: \"contradicted\" | \"supported\" | \"disputed\" | \"checking\", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[], source?: \"speech\" | \"screen\" | \"picture\", kind?: string, english?: string}[], note?: string)",
+      "description": "A titled section of claim cards (verdict, quoted sources, proposed fix with approve/keep). Claims still being checked show as Checking. An empty list draws nothing."
     },
     "Receipts": {
       "signature": "Receipts(rows: {agent: string, provider: string, endpoint: string, cost: number, cached: boolean}[])",
@@ -21,8 +21,8 @@
       "Desk": {
         "$ref": "#/$defs/Desk"
       },
-      "ClaimTimeline": {
-        "$ref": "#/$defs/ClaimTimeline"
+      "ClaimList": {
+        "$ref": "#/$defs/ClaimList"
       },
       "Receipts": {
         "$ref": "#/$defs/Receipts"
@@ -30,7 +30,7 @@
     },
     "required": [
       "Desk",
-      "ClaimTimeline",
+      "ClaimList",
       "Receipts"
     ],
     "additionalProperties": false,
@@ -41,8 +41,11 @@
           "title": {
             "type": "string"
           },
-          "timeline": {
-            "$ref": "#/$defs/ClaimTimeline"
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/ClaimList"
+            }
           },
           "receipts": {
             "$ref": "#/$defs/Receipts"
@@ -50,15 +53,18 @@
         },
         "required": [
           "title",
-          "timeline",
+          "sections",
           "receipts"
         ],
         "additionalProperties": false,
-        "description": "Root. Desk(title, timeline, receipts)."
+        "description": "Root. Desk(title, sections, receipts): the claim sections in the order the person should work through them, then the receipts."
       },
-      "ClaimTimeline": {
+      "ClaimList": {
         "type": "object",
         "properties": {
+          "heading": {
+            "type": "string"
+          },
           "claims": {
             "type": "array",
             "items": {
@@ -78,7 +84,8 @@
                   "enum": [
                     "contradicted",
                     "supported",
-                    "disputed"
+                    "disputed",
+                    "checking"
                   ]
                 },
                 "reason": {
@@ -126,6 +133,9 @@
                     "picture"
                   ]
                 },
+                "kind": {
+                  "type": "string"
+                },
                 "english": {
                   "type": "string"
                 }
@@ -141,13 +151,17 @@
               ],
               "additionalProperties": false
             }
+          },
+          "note": {
+            "type": "string"
           }
         },
         "required": [
+          "heading",
           "claims"
         ],
         "additionalProperties": false,
-        "description": "Every checked claim in video order, with its verdict and cited evidence. Clicking one seeks the video."
+        "description": "A titled section of claim cards (verdict, quoted sources, proposed fix with approve/keep). Claims still being checked show as Checking. An empty list draws nothing."
       },
       "Receipts": {
         "type": "object",

@@ -26,16 +26,6 @@ export async function analyze(clip: string, send: (e: AgentEvent) => void) {
   const log = (agent: string, text: string) => send({ type: "log", agent, text });
   const onReceipt = (receipt: Receipt) => send({ type: "receipt", receipt });
 
-  const layout = architect(source.title)
-    .then((a) => {
-      log("Architect", a.ok ? "Desk layout written and checked" : "Generated layout failed checks; using the standard desk");
-      send({ type: "program", program: a.program });
-    })
-    .catch((e) => {
-      log("Architect", `Could not write a layout (${e instanceof Error ? e.message : e}); using the standard desk`);
-      send({ type: "program", program: FALLBACK_PROGRAM });
-    });
-
   const file = join(process.cwd(), source.file);
   log("Ear", "Listening to the narration…");
   log("Eye", "Reading captions and footage…");
@@ -57,7 +47,20 @@ export async function analyze(clip: string, send: (e: AgentEvent) => void) {
   log("Claims", "Picking out checkable claims…");
   const claims = sentences.length ? await findClaims(sentences) : [];
   log("Claims", `${claims.length} claim${claims.length === 1 ? "" : "s"}${claims.length ? ": " : ""}${claims.map((c) => c.kind).join(", ")}`);
-  send({ type: "found", claims: claims.map(({ id, start, said, kind }) => ({ id, start, said, kind })) });
+  const found = claims.map(({ id, start, said, kind, source }) => ({ id, start, said, kind, source }));
+  send({ type: "found", claims: found });
+
+  // The Architect lays out the desk for these claims while Trace and Devil check them.
+  log("Architect", "Laying out the desk for these claims…");
+  const layout = architect(source.title, found)
+    .then((a) => {
+      log("Architect", a.ok ? "Desk layout written and checked" : "Generated layout failed checks; using the standard desk");
+      send({ type: "program", program: a.program });
+    })
+    .catch((e) => {
+      log("Architect", `Could not write a layout (${e instanceof Error ? e.message : e}); using the standard desk`);
+      send({ type: "program", program: FALLBACK_PROGRAM });
+    });
 
   const ruled = await Promise.all(
     claims.map(async (c): Promise<Claim> => {
@@ -66,6 +69,7 @@ export async function analyze(clip: string, send: (e: AgentEvent) => void) {
         log("Editor", `${c.id}: weighing ${a.length + b.length} pieces of evidence`);
         const ruling = await judge(c, [...a, ...b]);
         log("Editor", `${c.id}: ${ruling.verdict}`);
+        send({ type: "ruled", claim: ruling });
         return ruling;
       } catch (e) {
         // One claim failing (budget stop, rate limit) must not sink the others.
