@@ -418,7 +418,7 @@ export default function Home() {
       <figcaption>
         <span>
           {own
-            ? "Your clip · stays on this device"
+            ? "Your clip · plays on this device"
             : clip === "paris-tour"
               ? "Sample clip · paris-tour.mp4"
               : "Viral clip under test"}
@@ -518,15 +518,18 @@ export default function Home() {
                   )}
                 </div>
                 <div className="summary-actions">
-                  <button className="btn ghost" onClick={() => start()}>
-                    <RotateCcw size={14} aria-hidden /> Run again
-                  </button>
+                  {/* Your own clip is a paid live check; choose a file again to re-check it. */}
+                  {!own && (
+                    <button className="btn ghost" onClick={() => start()}>
+                      <RotateCcw size={14} aria-hidden /> Run again
+                    </button>
+                  )}
                   {/* No narration means no subtitles to hand over. */}
                   {vtt.includes("-->") && (
                     <a
                       className={`btn ${pending.length ? "ghost" : "primary"}`}
                       href={vttUrl}
-                      download={`${clip}.corrected.vtt`}
+                      download={`${own ? "your-clip" : clip}.corrected.vtt`}
                     >
                       <Download size={14} aria-hidden /> Download subtitles
                     </a>
@@ -561,6 +564,11 @@ export default function Home() {
                 toolProvider={tools}
               />
             </DeskContext.Provider>
+          ) : finished ? (
+            <p className="no-claims">
+              No checkable claims in this clip: nothing it says or shows is a
+              fact the agents can look up. Nothing to fix.
+            </p>
           ) : (
             stage === "running" && (
               <ol className="claims">

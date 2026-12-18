@@ -123,7 +123,7 @@ await b.goto(URL_, 4000);
 await play(0);
 await b.resume();
 await b.moveTo(await at(".start .upload"));
-await caption("Or check your own clip, up to 30 seconds, live. The video never leaves your device.");
+await caption("Or check your own clip, up to 30 seconds, live. The video file stays on your device.");
 await sleep(4000);
 
 // Two more real viral clips

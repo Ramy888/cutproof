@@ -9,9 +9,10 @@ export const maxDuration = 300;
 
 // Checking a visitor's own clip spends real money, so it is capped three ways:
 // - the server must opt in (ALLOW_UPLOAD=1);
-// - runs stop once the Monid wallet falls to UPLOAD_WALLET_FLOOR dollars: a durable cap on all public spend,
-//   because the balance lives at Monid, not in this server (Nebius and AssemblyAI spend scales with it);
-// - one run at a time and 3 a day per address.
+// - runs stop once the Monid wallet falls to UPLOAD_WALLET_FLOOR dollars: a cap that holds across server instances,
+//   because the balance lives at Monid. It counts evidence lookups only; Nebius and AssemblyAI calls are paid from
+//   their own prepaid balances, and a clip with no claims spends on them without moving the Monid wallet;
+// - one run at a time and 3 a day per address, per server instance (soft limits).
 const ON = process.env.ALLOW_UPLOAD === "1";
 const FLOOR = Number(process.env.UPLOAD_WALLET_FLOOR ?? 8);
 const PER_DAY = 3;
@@ -54,7 +55,7 @@ export async function POST(req: Request) {
     return Response.json(
       {
         error:
-          "Today's budget for checking visitors' clips is spent. The recorded sample still works.",
+          "The budget for checking visitors' clips is spent. The recorded sample still works.",
       },
       { status: 503 },
     );

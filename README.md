@@ -2,7 +2,7 @@
 
 **A fact-check desk for video.** Seven agents check every factual claim in a clip, spoken, captioned or shown, against cited sources, and a person approves each fix before it reaches the subtitles.
 
-Built for Burn The Chat (OpenUI Buildathon): the result is a working desk, not a chat. Try it at **https://cutproof-mu.vercel.app**: replay the sample, or check your own clip of up to 30 seconds live (the video stays on your device; only 6 frames and its sound are sent).
+Built for Burn The Chat (OpenUI Buildathon): the result is a working desk, not a chat. Try it at **https://cutproof-mu.vercel.app**: replay the sample, or check your own clip of up to 30 seconds live (the video file stays on your device; only 6 frames and its sound are sent).
 
 **Why it matters:** a video of a flooded airport went viral as Hyderabad's Shamshabad airport. Fact-checkers at BOOM and Alt News later traced it to Mexico City's airport in 2017, after it had already spread. CUTPROOF's agents reached the same verdict on that clip, citing those fact-checks, in 29 seconds for less than one cent: anyone about to repost it could have checked first.
 
@@ -55,7 +55,7 @@ Every Monid call has a cap just above its measured price, and each run has a $0.
 
 The sample on the public site replays a real recorded run (`src/generated/runs/`), labelled with its date, so it costs nothing to watch. The recorded runs' layouts were made by re-running only the Architect on their recorded claims (`scripts/respin-architect.mts`); verdicts, sources and costs are as recorded.
 
-Checking your own clip spends real money, so `/api/check` is capped: it is off unless `ALLOW_UPLOAD=1`, takes only JPEG frames and up to 30 s of 16 kHz mono WAV, runs one clip at a time and 3 a day per address, and stops once the Monid wallet falls to `UPLOAD_WALLET_FLOOR` (on the public site that leaves about $2 of lookups for visitors). A check of the sample clip on the live site cost $0.039 in Monid lookups.
+Checking your own clip spends real money, so `/api/check` is capped: it is off unless `ALLOW_UPLOAD=1`, takes only JPEG frames and up to 30 s of 16 kHz mono WAV, and stops for good once the Monid wallet falls to `UPLOAD_WALLET_FLOOR`: on the public site that leaves about $2 of evidence lookups for visitors, roughly 50 checks, after which only the recorded sample works. One clip at a time and 3 a day per address are softer limits, kept per server instance. Speech and vision calls are paid from separate prepaid balances (AssemblyAI, Nebius) and are not counted by the floor. A check of the sample clip on the live site cost $0.039 in Monid lookups.
 
 ## Run it
 
