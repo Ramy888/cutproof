@@ -1,4 +1,6 @@
-export type Sentence = { start: number; end: number; text: string };
+/** Where a line came from: the narration, a caption burned into the picture, or what the footage shows. */
+export type Origin = "speech" | "screen" | "picture";
+export type Sentence = { start: number; end: number; text: string; source?: Origin; english?: string };
 
 export type Evidence = {
   agent: "Trace" | "Devil";
@@ -29,6 +31,9 @@ export type Claim = {
   reason: string;
   fix: string;
   evidence: Evidence[];
+  source?: Origin;
+  /** English translation when the claim was stated in another language. */
+  english?: string;
 };
 
 /** One line of the live agent log. */

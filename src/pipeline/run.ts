@@ -2,12 +2,17 @@ import { join } from "node:path";
 import { devil, findClaims, judge, trace } from "./agents";
 import { architect, FALLBACK_PROGRAM } from "./architect";
 import { transcribe } from "./assembly";
+import { readScreen } from "./eye";
 import { Budget } from "./budget";
 import type { AgentEvent, Claim, Receipt } from "./types";
 
 /** Only these files can be analysed; the name never becomes a path by itself. */
 export const CLIPS: Record<string, { file: string; title: string }> = {
   "paris-tour": { file: "public/demo/paris-tour.mp4", title: "paris-tour.mp4" },
+  // Real clips from social media, for local evaluation only: never copied into the repo or the public site.
+  "hyderabad-flood": { file: "../eval-videos/AQMIyZ-_SYYakG9AzoTL-xVvtdPDVtEKejc7dICpNtMit_Y_qGhy-jiUh_vWCakY5zHtTZ-1Gs1-Gj5jgSqelsET.mp4", title: "hyderabad-flood.mp4" },
+  "eiffel-fire": { file: "../eval-videos/Eiffel Tower burning VFX #vfx #3dsmax #news #cgi www.gor-cgi.com - Gor_cgi (1080p, h264).mp4", title: "eiffel-fire.mp4" },
+  "fire-kite": { file: "../eval-videos/Kite bird that causes fires in Australia - FunFrenzy (480p, h264).mp4", title: "fire-kite.mp4" },
 };
 
 // Per-call caps sit just above measured prices (search1api $0.001, Tavily $0.0016 a page, Exa $0.004): $0.012 a claim.
@@ -31,14 +36,27 @@ export async function analyze(clip: string, send: (e: AgentEvent) => void) {
       send({ type: "program", program: FALLBACK_PROGRAM });
     });
 
+  const file = join(process.cwd(), source.file);
   log("Ear", "Listening to the narration…");
-  const { sentences, hit } = await transcribe(join(process.cwd(), source.file));
-  log("Ear", `${sentences.length} sentences${hit ? " (from cache)" : ""}`);
-  send({ type: "transcript", sentences });
+  log("Eye", "Reading captions and footage…");
+  const [heard, seen] = await Promise.all([
+    transcribe(file),
+    // Reading the picture is extra; a failure leaves the narration to stand alone.
+    readScreen(file).catch((e) => {
+      log("Eye", `Could not read the picture (${e instanceof Error ? e.message : e})`);
+      return { sentences: [], hit: false };
+    }),
+  ]);
+  log("Ear", `${heard.sentences.length} sentences${heard.hit ? " (from cache)" : ""}`);
+  const screen = seen.sentences.filter((s) => s.source === "screen").length;
+  log("Eye", `${screen} caption${screen === 1 ? "" : "s"}, ${seen.sentences.length - screen} event${seen.sentences.length - screen === 1 ? "" : "s"} shown${seen.hit ? " (from cache)" : ""}`);
+  // Subtitles are built from the narration only; captions in the picture are not subtitles.
+  send({ type: "transcript", sentences: heard.sentences });
+  const sentences = [...heard.sentences, ...seen.sentences].sort((a, b) => a.start - b.start);
 
   log("Claims", "Picking out checkable claims…");
-  const claims = await findClaims(sentences);
-  log("Claims", `${claims.length} claims: ${claims.map((c) => c.kind).join(", ")}`);
+  const claims = sentences.length ? await findClaims(sentences) : [];
+  log("Claims", `${claims.length} claim${claims.length === 1 ? "" : "s"}${claims.length ? ": " : ""}${claims.map((c) => c.kind).join(", ")}`);
   send({ type: "found", claims: claims.map(({ id, start, said, kind }) => ({ id, start, said, kind })) });
 
   const ruled = await Promise.all(

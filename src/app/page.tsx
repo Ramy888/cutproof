@@ -1,6 +1,6 @@
 "use client";
 import { Renderer } from "@openuidev/react-lang";
-import { Circle, CircleCheck, Download, Play, Ear, LayoutTemplate, ListChecks, Loader, RotateCcw, Scale, Search, ShieldCheck, Swords } from "lucide-react";
+import { Circle, CircleCheck, Download, Eye, Play, Ear, LayoutTemplate, ListChecks, Loader, RotateCcw, Scale, Search, ShieldCheck, Swords } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { DeskContext, deskLibrary, timecode } from "@/desk/library";
 import recorded from "@/generated/runs/paris-tour.json";
@@ -14,6 +14,7 @@ type Found = Extract<AgentEvent, { type: "found" }>["claims"];
 
 const AGENTS = [
   { name: "Ear", job: "Transcribes the narration", by: "AssemblyAI", Icon: Ear },
+  { name: "Eye", job: "Reads captions and what the footage shows", by: "Nebius", Icon: Eye },
   { name: "Claims", job: "Finds every checkable fact", by: "Nebius", Icon: ListChecks },
   { name: "Trace", job: "Searches and reads sources", by: "Monid", Icon: Search },
   { name: "Devil", job: "Hunts for disagreement elsewhere", by: "Monid", Icon: Swords },
@@ -150,6 +151,7 @@ export default function Home() {
   // Trace hands each claim to the Editor, so a claim the Editor has started is one Trace has finished.
   const doneFor: Record<string, boolean> = {
     Ear: heard,
+    Eye: finished || linesFor("Eye").length > 1,
     Claims: claimTotal > 0,
     Trace: finished || (claimTotal > 0 && touched("Editor") === claimTotal),
     Devil: finished || (claimTotal > 0 && touched("Devil") === claimTotal),
@@ -186,7 +188,8 @@ export default function Home() {
     });
   };
 
-  const fixes = claims.filter((c) => c.fix);
+  // Only narration fixes can be approved into the subtitles.
+  const fixes = claims.filter((c) => c.fix && (c.source ?? "speech") === "speech");
   const pending = fixes.filter((c) => !approved.has(c.id) && !kept.has(c.id));
   const count = (v: Claim["verdict"]) => claims.filter((c) => c.verdict === v).length;
   const errors = lines.filter((l) => l.agent === "Desk");
@@ -224,7 +227,7 @@ export default function Home() {
         {topbar}
         <main className="landing">
           <h1>Fact-check a video before it goes out.</h1>
-          <p className="lede">Six AI agents find every claim, gather evidence from real sources and propose fixes. You approve each one.</p>
+          <p className="lede">Seven AI agents find every claim, spoken or shown, gather evidence from real sources and propose fixes. You approve each one.</p>
           {player}
           <div className="start">
             <button className="btn primary large" onClick={start}>
@@ -262,10 +265,13 @@ export default function Home() {
             {finished ? (
               <>
                 <div>
-                  <h1>{claims.length} claims checked</h1>
+                  <h1>
+                    {claims.length} {claims.length === 1 ? "claim" : "claims"} checked
+                  </h1>
                   <p>
                     {count("contradicted")} contradicted · {count("supported")} supported
-                    {count("disputed") ? ` · ${count("disputed")} unresolved` : ""} · {approved.size} of {fixes.length} fixes approved
+                    {count("disputed") ? ` · ${count("disputed")} unresolved` : ""}
+                    {fixes.length ? ` · ${approved.size} of ${fixes.length} fixes approved` : ""}
                   </p>
                   {pending.length > 0 && (
                     <a className="pending" href={`#claim-${pending[0].id}`}>
@@ -277,9 +283,12 @@ export default function Home() {
                   <button className="btn ghost" onClick={start}>
                     <RotateCcw size={14} aria-hidden /> Run again
                   </button>
-                  <a className={`btn ${pending.length ? "ghost" : "primary"}`} href={vttUrl} download="paris-tour.corrected.vtt">
-                    <Download size={14} aria-hidden /> Download subtitles
-                  </a>
+                  {/* No narration means no subtitles to hand over. */}
+                  {vtt.includes("-->") && (
+                    <a className={`btn ${pending.length ? "ghost" : "primary"}`} href={vttUrl} download="paris-tour.corrected.vtt">
+                      <Download size={14} aria-hidden /> Download subtitles
+                    </a>
+                  )}
                 </div>
               </>
             ) : (
@@ -348,10 +357,10 @@ export default function Home() {
           <details open>
             <summary>
               <span>Agents</span>
-              <span className="muted">{finished ? "All six finished" : `${AGENTS.filter((a) => doneFor[a.name]).length} of 6 done`}</span>
+              <span className="muted">{finished ? "All seven finished" : `${AGENTS.filter((a) => doneFor[a.name]).length} of ${AGENTS.length} done`}</span>
             </summary>
             <ol className="timeline">
-              {[["Ear"], ["Claims"], ["Trace", "Devil"], ["Editor"], ["Architect"]].map((step) => (
+              {[["Ear", "Eye"], ["Claims"], ["Trace", "Devil"], ["Editor"], ["Architect"]].map((step) => (
                 <li key={step.join()} className={`step ${step.length > 1 ? "pair" : ""} ${step[0] === "Architect" ? "parallel" : ""}`}>
                   {step.map((name) => {
                     const { Icon } = AGENTS.find((a) => a.name === name)!;

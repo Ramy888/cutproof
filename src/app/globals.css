@@ -275,7 +275,8 @@ summary:focus-visible {
 .roster {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* seven agents: four over three, with no orphan card */
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
 .roster li {
@@ -817,4 +818,23 @@ summary:focus-visible {
   margin-top: 4px;
   font-size: 11.5px;
   color: var(--faint);
+}
+
+/* claims read from the picture rather than the narration */
+.origin {
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--sunken);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.picture-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.translation {
+  margin: -2px 0 6px;
+  font-size: 13.5px;
+  color: var(--muted);
+  font-style: italic;
 }

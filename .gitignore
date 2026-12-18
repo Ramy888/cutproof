@@ -64,3 +64,4 @@ skills-lock.json
 /.cache/
 scripts/demo/out/
 /.hillclimb/
+/.eval/

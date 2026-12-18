@@ -30,6 +30,8 @@ const claim = z.object({
   reason: z.string(),
   fix: z.string(),
   evidence: z.array(evidence),
+  source: z.enum(["speech", "screen", "picture"]).optional(),
+  english: z.string().optional(),
 });
 
 const receipt = z.object({
@@ -136,6 +138,8 @@ const ClaimTimeline = defineComponent({
         {(props.claims ?? []).map((c, n) => {
           const fixed = desk.approved.has(c.id);
           const kept = desk.kept.has(c.id);
+          // Captions and footage are part of the picture: the fix is a note for the editor, not a subtitle change.
+          const inPicture = c.source === "screen" || c.source === "picture";
           // One numbered entry per page, even when two agents cited it.
           const sources = (c.evidence ?? []).filter((e, i, all) => all.findIndex((x) => x.url === e.url) === i);
           const terms = keyTerms(c.said, c.fix, c.reason);
@@ -150,11 +154,13 @@ const ClaimTimeline = defineComponent({
                   </span>
                 )}
                 <span className="claim-no">Claim {n + 1}</span>
+                {inPicture && <span className="origin">{c.source === "screen" ? "Caption on screen" : "Shown in the footage"}</span>}
                 <button className="seek" onClick={() => desk.seek(c.start)} aria-label={`Play from ${timecode(c.start)}`}>
                   <Play size={12} aria-hidden /> {timecode(c.start)}
                 </button>
               </div>
-              <p className="said">“{c.said}”</p>
+              <p className="said" dir="auto">“{c.said}”</p>
+              {c.english && c.english !== c.said && <p className="translation">English: {c.english}</p>}
               <p className="reason">{c.reason}</p>
               {sources.length > 0 && (
                 <ol className="sources">
@@ -192,16 +198,18 @@ const ClaimTimeline = defineComponent({
                 <div className={`fix ${fixed ? "applied" : ""}`}>
                   <div className="fix-row">
                     <span className="fix-label">Before</span>
-                    <s>{c.said}</s>
+                    <s dir="auto">{c.said}</s>
                   </div>
                   <div className="fix-row">
                     <span className="fix-label">After</span>
-                    <span>
+                    <span dir="auto">
                       <Changed from={c.said} to={c.fix} />
                     </span>
                   </div>
                   <div className="fix-actions">
-                    {fixed ? (
+                    {inPicture ? (
+                      <span className="picture-note">This is in the picture, not the subtitles: change it in the edit.</span>
+                    ) : fixed ? (
                       <>
                         <span className="applied-note">
                           <Check size={14} strokeWidth={2.5} aria-hidden /> Applied to the subtitles

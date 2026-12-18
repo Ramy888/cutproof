@@ -12,7 +12,7 @@ const found = z.object({
     z.object({
       sentence: z.number().int(),
       said: z.string(),
-      kind: z.enum(["date", "number", "attribution", "quote", "other"]),
+      kind: z.enum(["date", "number", "attribution", "quote", "event", "other"]),
       query: z.string(),
     }),
   ),
@@ -20,9 +20,12 @@ const found = z.object({
 
 /** Claims agent: picks the checkable factual claims, each tied to a transcript sentence. */
 export async function findClaims(sentences: Sentence[]) {
-  const numbered = sentences.map((s, i) => `${i}: ${s.text}`).join("\n");
+  const tag = { speech: "", screen: "[caption on screen] ", picture: "[what the footage shows] " };
+  const numbered = sentences
+    .map((s, i) => `${i}: ${tag[s.source ?? "speech"]}${s.text}${s.english && s.english !== s.text ? ` (English: ${s.english})` : ""}`)
+    .join("\n");
   const raw = await chat(
-    'You find checkable factual claims in a video transcript. Skip greetings and opinions. Return JSON only: {"claims":[{"sentence": <index>, "said": "<the claim as spoken>", "kind": "date|number|attribution|quote|other", "query": "<a neutral web search that would verify it>"}]}. "said" must be copied word for word from the sentence.',
+    'You find checkable factual claims in a video: its narration, captions burned into the picture, and what the footage presents as real. Skip greetings, opinions and descriptions of style. One claim per distinct fact: when several lines describe the same event, pick the clearest line once. Ordinary scene-setting ("a bird stands on grass") is not a claim. Return JSON only: {"claims":[{"sentence": <index>, "said": "<the claim as stated>", "kind": "date|number|attribution|quote|event|other", "query": "<a neutral English web search that would verify it>"}]}. "said" must be copied word for word from the line, in its original language.',
     numbered,
   );
   // The model only points at sentences; timing and wording always come from the transcript.
@@ -33,7 +36,7 @@ export async function findClaims(sentences: Sentence[]) {
       const s = sentences[c.sentence];
       // A fix replaces exactly these words in the subtitle, so they must be verbatim.
       const said = c.said.trim() && s.text.includes(c.said) ? c.said : s.text;
-      return { ...c, said, sentence: s.text, id: `c${i + 1}`, start: s.start, end: s.end };
+      return { ...c, said, sentence: s.english ? `${s.text} (English: ${s.english})` : s.text, id: `c${i + 1}`, start: s.start, end: s.end, source: s.source ?? "speech", english: s.english };
     });
 }
 
@@ -119,7 +122,6 @@ export async function judge(c: Found, evidence: Evidence[]): Promise<Claim> {
   const raw = await chat(
     'You are the Editor of a fact-check desk. Rule on the claim using ONLY the numbered evidence. Return JSON only: {"verdict": "contradicted|supported|disputed", "reason": "<one sentence>", "fix": "<replacement for the exact claimed words, same style as spoken, so it reads naturally inside the full sentence; empty if supported>", "cites": [<evidence numbers you relied on>]}',
     `Full sentence: ${c.sentence}\nClaimed words: ${c.said}\n\nEvidence:\n${numbered || "(none)"}`,
-    800,
   );
   const r = ruling.parse(parseJson(raw));
   const cited = r.cites.filter((i) => evidence[i]).map((i) => evidence[i]);
@@ -135,5 +137,7 @@ export async function judge(c: Found, evidence: Evidence[]): Promise<Claim> {
     reason: cited.length ? r.reason : "No evidence was cited, so this stays open.",
     fix: cited.length && verdict !== "supported" ? r.fix : "",
     evidence: cited.length ? cited : evidence,
+    source: c.source,
+    english: c.english,
   };
 }

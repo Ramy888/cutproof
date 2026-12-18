@@ -6,7 +6,7 @@
       "description": "Root. Desk(title, timeline, receipts)."
     },
     "ClaimTimeline": {
-      "signature": "ClaimTimeline(claims: {id: string, start: number, said: string, verdict: \"contradicted\" | \"supported\" | \"disputed\", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[]}[])",
+      "signature": "ClaimTimeline(claims: {id: string, start: number, said: string, verdict: \"contradicted\" | \"supported\" | \"disputed\", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[], source?: \"speech\" | \"screen\" | \"picture\", english?: string}[])",
       "description": "Every checked claim in video order, with its verdict and cited evidence. Clicking one seeks the video."
     },
     "Receipts": {
@@ -117,6 +117,17 @@
                     ],
                     "additionalProperties": false
                   }
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "speech",
+                    "screen",
+                    "picture"
+                  ]
+                },
+                "english": {
+                  "type": "string"
                 }
               },
               "required": [

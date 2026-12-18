@@ -17,8 +17,10 @@ await analyze(clip, (e) => {
   else if (e.type === "done") console.log(`\nNew Monid spend this run: $${e.cost.toFixed(4)} · ${Date.now() - t0} ms`);
 });
 if (record) {
-  await mkdir("src/generated/runs", { recursive: true });
+  // RUNS_DIR keeps evaluation runs of third-party clips out of the public site.
+  const dir = process.env.RUNS_DIR ?? "src/generated/runs";
+  await mkdir(dir, { recursive: true });
   const recordedAt = new Date().toISOString();
-  await writeFile(`src/generated/runs/${clip}.json`, JSON.stringify({ clip, recordedAt, events }, null, 1));
+  await writeFile(`${dir}/${clip}.json`, JSON.stringify({ clip, recordedAt, events }, null, 1));
   console.log(`recorded ${events.length} events`);
 }

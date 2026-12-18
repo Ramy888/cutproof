@@ -26,7 +26,7 @@ Arguments marked with ? are optional. Sub-components can be inline or referenced
 Props marked `$binding<type>` accept a `$variable` reference for two-way binding.
 
 Desk(title: string, timeline: ClaimTimeline, receipts: Receipts) — Root. Desk(title, timeline, receipts).
-ClaimTimeline(claims: {id: string, start: number, said: string, verdict: "contradicted" | "supported" | "disputed", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[]}[]) — Every checked claim in video order, with its verdict and cited evidence. Clicking one seeks the video.
+ClaimTimeline(claims: {id: string, start: number, said: string, verdict: "contradicted" | "supported" | "disputed", reason: string, fix: string, evidence: {agent: string, provider: string, url: string, title: string, quote: string}[], source?: "speech" | "screen" | "picture", english?: string}[]) — Every checked claim in video order, with its verdict and cited evidence. Clicking one seeks the video.
 Receipts(rows: {agent: string, provider: string, endpoint: string, cost: number, cached: boolean}[]) — Every paid tool call the agents made through Monid, with its cost.
 
 ## Built-in Functions

@@ -1,6 +1,6 @@
 {
  "clip": "paris-tour",
- "recordedAt": "2026-12-18T01:33:40.446Z",
+ "recordedAt": "2026-12-18T02:12:24.027Z",
  "events": [
   {
    "at": 0,
@@ -11,7 +11,15 @@
    }
   },
   {
-   "at": 3722,
+   "at": 1,
+   "event": {
+    "type": "log",
+    "agent": "Eye",
+    "text": "Reading captions and footage…"
+   }
+  },
+  {
+   "at": 4069,
    "event": {
     "type": "log",
     "agent": "Architect",
@@ -19,14 +27,14 @@
    }
   },
   {
-   "at": 3722,
+   "at": 4069,
    "event": {
     "type": "program",
-    "program": "root = Desk(\"paris-tour.mp4 — Fact-Check Desk\", timeline, receipts)\nclaims = Query(\"list_claims\", {}, {\"rows\": []})\nreceiptsData = Query(\"list_receipts\", {}, {\"rows\": []})\ntimeline = ClaimTimeline(claims.rows)\nreceipts = Receipts(receiptsData.rows)"
+    "program": "root = Desk(\"paris-tour.mp4\", timeline, receipts)\nclaims = Query(\"list_claims\", {}, {rows: []})\nreceiptsData = Query(\"list_receipts\", {}, {rows: []})\ntimeline = ClaimTimeline(claims.rows)\nreceipts = Receipts(receiptsData.rows)"
    }
   },
   {
-   "at": 4691,
+   "at": 5662,
    "event": {
     "type": "log",
     "agent": "Ear",
@@ -34,7 +42,15 @@
    }
   },
   {
-   "at": 4691,
+   "at": 5662,
+   "event": {
+    "type": "log",
+    "agent": "Eye",
+    "text": "0 captions, 0 events shown"
+   }
+  },
+  {
+   "at": 5662,
    "event": {
     "type": "transcript",
     "sentences": [
@@ -67,7 +83,7 @@
    }
   },
   {
-   "at": 4691,
+   "at": 5662,
    "event": {
     "type": "log",
     "agent": "Claims",
@@ -75,7 +91,7 @@
    }
   },
   {
-   "at": 7288,
+   "at": 7647,
    "event": {
     "type": "log",
     "agent": "Claims",
@@ -83,7 +99,7 @@
    }
   },
   {
-   "at": 7288,
+   "at": 7648,
    "event": {
     "type": "found",
     "claims": [
@@ -115,7 +131,7 @@
    }
   },
   {
-   "at": 10287,
+   "at": 10753,
    "event": {
     "type": "receipt",
     "receipt": {
@@ -123,79 +139,13 @@
      "provider": "exa",
      "endpoint": "/search",
      "cost": 0.004,
-     "ms": 2997,
+     "ms": 3104,
      "cached": false
     }
    }
   },
   {
-   "at": 10287,
-   "event": {
-    "type": "log",
-    "agent": "Devil",
-    "text": "c1: 3 independent sources"
-   }
-  },
-  {
-   "at": 10361,
-   "event": {
-    "type": "receipt",
-    "receipt": {
-     "agent": "Devil",
-     "provider": "exa",
-     "endpoint": "/search",
-     "cost": 0.004,
-     "ms": 3070,
-     "cached": false
-    }
-   }
-  },
-  {
-   "at": 10361,
-   "event": {
-    "type": "log",
-    "agent": "Devil",
-    "text": "c3: 3 independent sources"
-   }
-  },
-  {
-   "at": 10433,
-   "event": {
-    "type": "receipt",
-    "receipt": {
-     "agent": "Devil",
-     "provider": "exa",
-     "endpoint": "/search",
-     "cost": 0.004,
-     "ms": 3143,
-     "cached": false
-    }
-   }
-  },
-  {
-   "at": 10433,
-   "event": {
-    "type": "log",
-    "agent": "Devil",
-    "text": "c2: 3 independent sources"
-   }
-  },
-  {
-   "at": 10701,
-   "event": {
-    "type": "receipt",
-    "receipt": {
-     "agent": "Devil",
-     "provider": "exa",
-     "endpoint": "/search",
-     "cost": 0.004,
-     "ms": 3410,
-     "cached": false
-    }
-   }
-  },
-  {
-   "at": 10701,
+   "at": 10753,
    "event": {
     "type": "log",
     "agent": "Devil",
@@ -203,73 +153,73 @@
    }
   },
   {
-   "at": 11124,
+   "at": 10832,
    "event": {
     "type": "receipt",
     "receipt": {
-     "agent": "Trace",
-     "provider": "search1api",
+     "agent": "Devil",
+     "provider": "exa",
      "endpoint": "/search",
-     "cost": 0.001,
-     "ms": 3833,
+     "cost": 0.004,
+     "ms": 3183,
      "cached": false
     }
    }
   },
   {
-   "at": 11124,
+   "at": 10832,
    "event": {
     "type": "log",
-    "agent": "Trace",
-    "text": "c3: 2 sources found, reading them"
+    "agent": "Devil",
+    "text": "c2: 3 independent sources"
    }
   },
   {
-   "at": 11223,
+   "at": 10847,
    "event": {
     "type": "receipt",
     "receipt": {
-     "agent": "Trace",
-     "provider": "search1api",
+     "agent": "Devil",
+     "provider": "exa",
      "endpoint": "/search",
-     "cost": 0.001,
-     "ms": 3932,
+     "cost": 0.004,
+     "ms": 3199,
      "cached": false
     }
    }
   },
   {
-   "at": 11223,
+   "at": 10847,
    "event": {
     "type": "log",
-    "agent": "Trace",
-    "text": "c4: 2 sources found, reading them"
+    "agent": "Devil",
+    "text": "c1: 3 independent sources"
    }
   },
   {
-   "at": 11225,
+   "at": 10950,
    "event": {
     "type": "receipt",
     "receipt": {
-     "agent": "Trace",
-     "provider": "search1api",
+     "agent": "Devil",
+     "provider": "exa",
      "endpoint": "/search",
-     "cost": 0.001,
-     "ms": 3936,
+     "cost": 0.004,
+     "ms": 3301,
      "cached": false
     }
    }
   },
   {
-   "at": 11225,
+   "at": 10951,
    "event": {
     "type": "log",
-    "agent": "Trace",
-    "text": "c1: 2 sources found, reading them"
+    "agent": "Devil",
+    "text": "c3: 3 independent sources"
    }
   },
   {
-   "at": 11235,
+   "at": 11388,
    "event": {
     "type": "receipt",
     "receipt": {
@@ -277,13 +227,13 @@
      "provider": "search1api",
      "endpoint": "/search",
      "cost": 0.001,
-     "ms": 3945,
+     "ms": 3740,
      "cached": false
     }
    }
   },
   {
-   "at": 11235,
+   "at": 11388,
    "event": {
     "type": "log",
     "agent": "Trace",
@@ -291,73 +241,73 @@
    }
   },
   {
-   "at": 13552,
+   "at": 11649,
    "event": {
     "type": "receipt",
     "receipt": {
      "agent": "Trace",
-     "provider": "tavily",
-     "endpoint": "/extract",
-     "cost": 0.0032,
-     "ms": 2428,
+     "provider": "search1api",
+     "endpoint": "/search",
+     "cost": 0.001,
+     "ms": 4000,
      "cached": false
     }
    }
   },
   {
-   "at": 13553,
+   "at": 11649,
    "event": {
     "type": "log",
-    "agent": "Editor",
-    "text": "c3: weighing 5 pieces of evidence"
+    "agent": "Trace",
+    "text": "c3: 2 sources found, reading them"
    }
   },
   {
-   "at": 14033,
+   "at": 11672,
    "event": {
     "type": "receipt",
     "receipt": {
      "agent": "Trace",
-     "provider": "tavily",
-     "endpoint": "/extract",
-     "cost": 0.0032,
-     "ms": 2808,
+     "provider": "search1api",
+     "endpoint": "/search",
+     "cost": 0.001,
+     "ms": 4024,
      "cached": false
     }
    }
   },
   {
-   "at": 14033,
+   "at": 11672,
    "event": {
     "type": "log",
-    "agent": "Editor",
-    "text": "c1: weighing 5 pieces of evidence"
+    "agent": "Trace",
+    "text": "c1: 2 sources found, reading them"
    }
   },
   {
-   "at": 14530,
+   "at": 11698,
    "event": {
     "type": "receipt",
     "receipt": {
      "agent": "Trace",
-     "provider": "tavily",
-     "endpoint": "/extract",
-     "cost": 0.0032,
-     "ms": 3307,
+     "provider": "search1api",
+     "endpoint": "/search",
+     "cost": 0.001,
+     "ms": 4049,
      "cached": false
     }
    }
   },
   {
-   "at": 14530,
+   "at": 11698,
    "event": {
     "type": "log",
-    "agent": "Editor",
-    "text": "c4: weighing 5 pieces of evidence"
+    "agent": "Trace",
+    "text": "c4: 2 sources found, reading them"
    }
   },
   {
-   "at": 14807,
+   "at": 13927,
    "event": {
     "type": "receipt",
     "receipt": {
@@ -365,13 +315,13 @@
      "provider": "tavily",
      "endpoint": "/extract",
      "cost": 0.0032,
-     "ms": 3572,
+     "ms": 2539,
      "cached": false
     }
    }
   },
   {
-   "at": 14807,
+   "at": 13927,
    "event": {
     "type": "log",
     "agent": "Editor",
@@ -379,31 +329,73 @@
    }
   },
   {
-   "at": 16468,
+   "at": 14416,
    "event": {
-    "type": "log",
-    "agent": "Editor",
-    "text": "c1: contradicted"
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "tavily",
+     "endpoint": "/extract",
+     "cost": 0.0032,
+     "ms": 2718,
+     "cached": false
+    }
    }
   },
   {
-   "at": 16645,
+   "at": 14416,
    "event": {
     "type": "log",
     "agent": "Editor",
-    "text": "c4: supported"
+    "text": "c4: weighing 5 pieces of evidence"
    }
   },
   {
-   "at": 16682,
+   "at": 14474,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "tavily",
+     "endpoint": "/extract",
+     "cost": 0.0032,
+     "ms": 2802,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 14474,
    "event": {
     "type": "log",
     "agent": "Editor",
-    "text": "c3: contradicted"
+    "text": "c1: weighing 5 pieces of evidence"
    }
   },
   {
-   "at": 16845,
+   "at": 15327,
+   "event": {
+    "type": "receipt",
+    "receipt": {
+     "agent": "Trace",
+     "provider": "tavily",
+     "endpoint": "/extract",
+     "cost": 0.0016,
+     "ms": 3678,
+     "cached": false
+    }
+   }
+  },
+  {
+   "at": 15327,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c3: weighing 4 pieces of evidence"
+   }
+  },
+  {
+   "at": 15523,
    "event": {
     "type": "log",
     "agent": "Editor",
@@ -411,7 +403,31 @@
    }
   },
   {
-   "at": 16846,
+   "at": 15621,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c1: contradicted"
+   }
+  },
+  {
+   "at": 16516,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c4: supported"
+   }
+  },
+  {
+   "at": 17895,
+   "event": {
+    "type": "log",
+    "agent": "Editor",
+    "text": "c3: contradicted"
+   }
+  },
+  {
+   "at": 17895,
    "event": {
     "type": "claims",
     "claims": [
@@ -435,11 +451,19 @@
        {
         "agent": "Devil",
         "provider": "exa",
+        "url": "https://www.toureiffel.paris/en/news/130-years/1889-2019-130-years-amazement",
+        "title": "130th anniversary focus on 1889 - The Eiffel Tower",
+        "quote": "# 1889-2019: 130 years of amazement! In 2019, the Eiffel Tower celebrates its 130th birthday! Indeed, 1889 was the year of the Eiffel Tower was “born”. Here’s a look back at the major milestones of that year. In Belle Epoque Paris, an astonishing metal tower rising over 300 meters tall was erected between 1887 and 1889, on the occasion of the 1889 World’s Fair. It would be the tallest tower in the world. A crazy project masterfully led by Gustave Eiffel, an engineer and contractor specializing i"
+       },
+       {
+        "agent": "Devil",
+        "provider": "exa",
         "url": "https://www.toureiffel.paris/en/news/130-years/tower-highlight-1889-world-exhibition",
         "title": "The Tower as the highlight of the 1889 World Exhibition - Eiffel Tower",
         "quote": "# The Tower as the highlight of the 1889 World Exhibition The 1889 World Exhibition is at the origin of the Eiffel Tower. Open to the public on May 15, 1889, the Tower, as the Fair’s main attraction, stunned the world with its dimensions and bold construction. By Bertrand Lemoine. ... The imposing and revolutionary Eiffel Tower sits on the banks of the Seine, across from the Exhibition. This remains the crowning highlight as it encounters endless success and recognition, receiving more than two "
        }
-      ]
+      ],
+      "source": "speech"
      },
      {
       "id": "c2",
@@ -448,7 +472,7 @@
       "said": "It stands about 330 meters tall.",
       "kind": "number",
       "verdict": "supported",
-      "reason": "Multiple sources state the Eiffel Tower is 330 meters tall, including after its 2022 antenna addition.",
+      "reason": "Multiple sources state the Eiffel Tower is 330 meters tall, including after the 2022 antenna addition.",
       "fix": "",
       "evidence": [
        {
@@ -479,7 +503,8 @@
         "title": "The Eiffel Tower grows again : 330 meters high - The Eiffel Tower",
         "quote": "# The Eiffel Tower grows to 330 meters tall! With the installation of a new digital terrestrial radio antenna by TDF, the Tower will grow by 6 meters (20 feet). March 15, 2022, marks a historic date for the Eiffel Tower, which has always played its part in major innovations in radio and television. The Eiffel Tower will grow to a height of 330 meters (1,083 feet) with the installation of a 6 meters radio antenna by TDF in preparation for DAB+ digital radio broadcasting. Watch the spectacular ope"
        }
-      ]
+      ],
+      "source": "speech"
      },
      {
       "id": "c3",
@@ -488,15 +513,15 @@
       "said": "It was designed by Gustave Eiffel alone, without any help.",
       "kind": "attribution",
       "verdict": "contradicted",
-      "reason": "Evidence attributes the design to Maurice Koechlin and Émile Nouguier, senior engineers working for Gustave Eiffel, and notes many engineers and designers contributed, so Eiffel did not design it alone.",
-      "fix": "It was designed by Maurice Koechlin and Émile Nouguier, engineers working for Gustave Eiffel, with help from many others.",
+      "reason": "Evidence shows the tower design originated with Maurice Koechlin and Emile Nouguier and involved many engineers and designers, not Gustave Eiffel alone.",
+      "fix": "It was designed by Gustave Eiffel with help from Maurice Koechlin and Emile Nouguier, among others.",
       "evidence": [
        {
         "agent": "Trace",
         "provider": "tavily",
-        "url": "https://en.wikipedia.org/wiki/Eiffel_Tower",
-        "title": "Eiffel Tower - Wikipedia",
-        "quote": "The design of the Eiffel Tower is attributed to Maurice Koechlin and Émile Nouguier, two senior engineers working for the Compagnie des Établissements Eiffel. It was envisaged after discussion about a suitable centrepiece for the proposed 1889 Exposition Universelle, a world's fair to celebrate the centennial of the French Revolution. In May 1884, working at home, Koechlin made a sketch of their idea, described by him as \"a great pylon, consisting of four lattice girders standing apart at the ba"
+        "url": "https://en.wikipedia.org/wiki/Gustave_Eiffel",
+        "title": "Gustave Eiffel",
+        "quote": "The design of the Eiffel Tower was originated by Maurice Koechlin and Emile Nouguier, who had discussed ideas for a centrepiece for the 1889 Exposition Universelle. In May 1884 Koechlin, working at his home, made an outline drawing of their scheme, described by him as \"a great pylon, consisting of four lattice girders standing apart at the base and coming together at the top, joined together by metal trusses at regular intervals\". Initially Eiffel showed little enthusiasm, although he did sancti"
        },
        {
         "agent": "Devil",
@@ -512,7 +537,8 @@
         "title": "Eiffel Tower history, architecture, design & construction",
         "quote": "It was for the Paris World's Fair in 1889, the date that marked the 100th anniversary of the French Revolution, that a great competition was announced in the official government journal. ... | Design | 18,038 metallic parts | ... | | 5,300 workshop designs | | | 50 engineers and designers | ... ## The Design of the Eiffel Tower The plan to build a tower 300 meters (984 feet) high was conceived as part of preparations for the Paris World's Fair of 1889. Bolting the joint of two crossbowmen.(c): C"
        }
-      ]
+      ],
+      "source": "speech"
      },
      {
       "id": "c4",
@@ -521,7 +547,7 @@
       "said": "Today, around 7 million people visit it every year.",
       "kind": "number",
       "verdict": "supported",
-      "reason": "Multiple sources state that around 7 million people visit the Eiffel Tower annually, with recent figures close to that number.",
+      "reason": "The official Eiffel Tower key figures state that today it welcomes almost 7 million visitors a year and lists 7,000,000 visitors a year.",
       "fix": "",
       "evidence": [
        {
@@ -530,38 +556,18 @@
         "url": "https://www.toureiffel.paris/en/the-monument/key-figures",
         "title": "Eiffel Tower information : facts, height in feet, weight, ...",
         "quote": "## The most visited monument in the world As France’s symbol in the world, and the showcase of Paris, today it welcomes almost 7 million visitors a year (around 75% of whom are foreigners), making it the most visited monument that you have to pay for in the world. A universal Tower of Babel, almost 300 million visitors regardless of age or origin have come from all over the planet to see it since its opening in 1889. Visitors a year 7 000 000 View from the Eiffel Tower Interior lighting of the T"
-       },
-       {
-        "agent": "Trace",
-        "provider": "tavily",
-        "url": "https://roadgenius.com/statistics/tourism/france/eiffel-tower/",
-        "title": "Eiffel Tower Tourism Statistics - How Many People Visit? (2024)",
-        "quote": "English (UK) English (AU) # Eiffel Tower Tourism Statistics Updated Updated The Eiffel Tower, known as the symbol of France and located in the City of Lights, is one of the most famous monuments in the world. ## How many people visit the Eiffel Tower each year? Around 6 to 7 million people visit the Eiffel Tower each year, with international visitors making up 75% of this total1. [...] In 2023, the Eiffel Tower attracted 6.3 million tourists, reflecting an 8% rise compared to 6.19 million visito"
-       },
-       {
-        "agent": "Devil",
-        "provider": "exa",
-        "url": "https://sete.toureiffel.paris/en/press/press-releases/exceptional-year-visitor-numbers-eiffel-tower",
-        "title": "An exceptional year for visitor numbers at the Eiffel Tower",
-        "quote": "# An exceptional year for visitor numbers at the Eiffel Tower Wednesday 7 january 2026 ## In 2025, some 10 million visitors came to the Eiffel Tower forecourt, which is free to access. Over 6.75 million visitors entered the various levels of the monument, representing close to 450,000 more visitors compared to the previous year. This trend can be explained by better management of visitor flows, optimal weather conditions, the post-Olympic and Paralympic Games effect, and the reopening of Notre D"
-       },
-       {
-        "agent": "Devil",
-        "provider": "exa",
-        "url": "https://www.france24.com/en/france/20231227-first-time-i-saw-it-i-cried-eiffel-tower-moves-tourists-100-years-after-gustave-eiffel-s-death",
-        "title": "‘First time I saw it, I cried’: Eiffel Tower moves tourists 100 years after Gustave Eiffel’s death - France 24",
-        "quote": "Issued on: 27/12/2023 - 07:55 Modified: 27/12/2023 - 07:56 By: Katrine LYNGSO ... More than a century later, Eiffel’s metal structure is far more than a functional antenna. It is the one building every first-time visitor to Paris has on their to-do list. Seven million people visit the Eiffel Tower every year. Nearly 300 million people have visited it since it opened, making it one of the most popular tourist attractions in the world."
        }
-      ]
+      ],
+      "source": "speech"
      }
     ]
    }
   },
   {
-   "at": 16846,
+   "at": 17895,
    "event": {
     "type": "done",
-    "cost": 0.03280000000000001
+    "cost": 0.03120000000000001
    }
   }
  ]
