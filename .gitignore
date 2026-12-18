@@ -65,3 +65,6 @@ skills-lock.json
 scripts/demo/out/
 /.hillclimb/
 /.eval/
+
+# local evaluation clips: third-party videos, never committed or deployed
+/public/eval/

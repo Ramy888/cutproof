@@ -49,7 +49,7 @@ export async function readScreen(file: string): Promise<{ sentences: Sentence[];
                   type: "text",
                   text: `These are ${frames.length} frames from one video, in order, numbered from 0. You work for a fact-check desk.
 1. overlay: every caption or headline burned into the picture, copied exactly in its original language, with an English translation. Skip watermarks, usernames, channel handles and URLs.
-2. shown: the distinct real-world events the footage presents as real, usually one or two for a short clip, each once (not once per frame), as one plain factual English sentence naming the place or subject (for example "Floodwater covers the runway at this airport."). Only things a fact-checker could verify; no camera moves, no scene-setting, no descriptions of style.
+2. shown: the distinct real-world events the footage presents as real, usually one or two for a short clip, each once (not once per frame), as one plain factual English sentence naming the place or subject (for example "Floodwater covers the runway at this airport."). State it as the video asserts it, as if true, never hedged ("presented as", "said to be", "appears to"), because the checkers decide whether it is true. Only things a fact-checker could verify; no camera moves, no scene-setting, no descriptions of style.
 Return JSON only: {"overlay":[{"frame":0,"text":"","english":""}],"shown":[{"frame":0,"text":""}]}`,
                 },
                 ...frames.map((b) => ({ type: "image_url", image_url: { url: `data:image/jpeg;base64,${b}` } })),

@@ -1,7 +1,7 @@
 "use client";
 import { Renderer } from "@openuidev/react-lang";
 import { Circle, CircleCheck, Download, Eye, Play, Ear, LayoutTemplate, ListChecks, Loader, RotateCcw, Scale, Search, ShieldCheck, Swords } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DeskContext, deskLibrary, timecode } from "@/desk/library";
 import recorded from "@/generated/runs/paris-tour.json";
 import { patchCue, toVtt } from "@/desk/vtt";
@@ -22,8 +22,6 @@ const AGENTS = [
   { name: "Architect", job: "Lays out this desk in OpenUI", by: "Nebius", Icon: LayoutTemplate },
 ] as const;
 
-const recordedLabel = new Date(recorded.recordedAt).toUTCString().slice(5, 22) + " UTC";
-const recordedDay = new Date(recorded.recordedAt).toUTCString().slice(5, 16);
 // Log lines name claims c1…cN; people read "Claim 1".
 const readable = (t: string) => t.replace(/^c(\d+):\s*/, "Claim $1 · ");
 
@@ -41,6 +39,17 @@ export default function Home() {
   const [, setMode] = useState<Mode | null>(null);
   const [stage, setStage] = useState<Stage>("idle");
   const [run, setRun] = useState(0);
+  // Local evaluation only: a build with NEXT_PUBLIC_EVAL=1 replays ?clip=<name> from public/eval/, which is never committed or deployed.
+  const [clip, setClip] = useState("paris-tour");
+  const [rec, setRec] = useState(recorded);
+  useEffect(() => {
+    const name = process.env.NEXT_PUBLIC_EVAL === "1" && new URLSearchParams(location.search).get("clip");
+    if (!name) return;
+    fetch(`/eval/${name}.json`).then((r) => r.json()).then((r) => (setRec(r), setClip(name)));
+  }, []);
+  const src = clip === "paris-tour" ? "/demo/paris-tour.mp4" : `/eval/${clip}.mp4`;
+  const recordedLabel = new Date(rec.recordedAt).toUTCString().slice(5, 22) + " UTC";
+  const recordedDay = new Date(rec.recordedAt).toUTCString().slice(5, 16);
 
   // A data URL is identical on server and client, so hydration matches.
   const vttUrl = "data:text/vtt;charset=utf-8," + encodeURIComponent(vtt);
@@ -67,9 +76,9 @@ export default function Home() {
 
   /** Visitors replay a real recorded run in the browser, so they spend nothing; ?live=1 runs the agents (local only). */
   async function replay() {
-    handle({ type: "mode", live: false, recordedAt: recorded.recordedAt });
+    handle({ type: "mode", live: false, recordedAt: rec.recordedAt });
     let last = 0;
-    for (const { at, event } of recorded.events) {
+    for (const { at, event } of rec.events) {
       await new Promise((r) => setTimeout(r, Math.min(at - last, 2500)));
       last = at;
       handle(event as AgentEvent);
@@ -211,11 +220,11 @@ export default function Home() {
 
   const player = (
     <figure className="player">
-      <video ref={video} src="/demo/paris-tour.mp4" controls playsInline preload="metadata">
+      <video ref={video} src={src} controls playsInline preload="metadata">
         <track key={vttUrl} kind="subtitles" src={vttUrl} srcLang="en" label="English" default />
       </video>
       <figcaption>
-        <span>Sample clip · paris-tour.mp4</span>
+        <span>{clip === "paris-tour" ? "Sample clip · paris-tour.mp4" : "Viral clip under test"}</span>
         <span>0:14</span>
       </figcaption>
     </figure>
@@ -285,7 +294,7 @@ export default function Home() {
                   </button>
                   {/* No narration means no subtitles to hand over. */}
                   {vtt.includes("-->") && (
-                    <a className={`btn ${pending.length ? "ghost" : "primary"}`} href={vttUrl} download="paris-tour.corrected.vtt">
+                    <a className={`btn ${pending.length ? "ghost" : "primary"}`} href={vttUrl} download={`${clip}.corrected.vtt`}>
                       <Download size={14} aria-hidden /> Download subtitles
                     </a>
                   )}

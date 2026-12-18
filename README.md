@@ -24,9 +24,9 @@ Three short clips from social media with no narration at all, so every claim cam
 
 | Clip | Claim the desk found | Verdict | Cited |
 |---|---|---|---|
-| Flooded airport captioned "Shamshabad, Hyderabad" | the footage shows Hyderabad's airport flooded | Contradicted | Factly and Alt News fact-checks: an older video from elsewhere |
-| Eiffel Tower on fire at night (a VFX artist's clip) | flames and smoke pour from the tower | Contradicted | AFP and Reuters fact-checks of burning-tower fakes |
-| Arabic caption "the kite bird that causes forest fires every year in Australia" | kites cause Australia's forest fires every year | Unresolved | the 2017 Journal of Ethnobiology study and Audubon: kites spread existing fires; "cause every year" is not established |
+| Flooded airport captioned "Shamshabad, Hyderabad" | the footage shows Hyderabad's airport flooded | Contradicted | BOOM and Alt News fact-checks: a 2017 video from Mexico City's airport |
+| Eiffel Tower on fire at night (a VFX artist's clip) | flames and smoke pour from the tower | Contradicted | Reuters and NDTV fact-checks: earlier "tower on fire" images were fake or smoke from a nearby fire |
+| Arabic caption "the kite bird that causes forest fires every year in Australia" | kites cause Australia's forest fires every year | Unresolved | Audubon, BirdNote and National Geographic: kites spread existing fires; "cause every year" is not established. A second claim from the footage (a raptor spreading fire in grass) is supported by the 2017 Journal of Ethnobiology study |
 
 All three matched the expected outcome. The three runs cost $0.03 in Monid lookups together. The clips are not in this repository.
 
@@ -47,4 +47,4 @@ npm run check:nebius              # does the Architect still write a valid desk?
 npm test
 ```
 
-The demo clip `public/demo/paris-tour.mp4` is synthetic: a computer voice reading four claims, two of them deliberately wrong.
+The demo clip `public/demo/paris-tour.mp4` is staged: free Pexels stock footage of Paris, a computer voice reading four claims, and one caption burned into the picture. Three of the five claims are deliberately wrong (the 1899 opening, "Eiffel alone", and the caption's "repainted every 20 years"; it is every 7).

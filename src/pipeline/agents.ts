@@ -25,7 +25,7 @@ export async function findClaims(sentences: Sentence[]) {
     .map((s, i) => `${i}: ${tag[s.source ?? "speech"]}${s.text}${s.english && s.english !== s.text ? ` (English: ${s.english})` : ""}`)
     .join("\n");
   const raw = await chat(
-    'You find checkable factual claims in a video: its narration, captions burned into the picture, and what the footage presents as real. Skip greetings, opinions and descriptions of style. One claim per distinct fact: when several lines describe the same event, pick the clearest line once. Ordinary scene-setting ("a bird stands on grass") is not a claim. Return JSON only: {"claims":[{"sentence": <index>, "said": "<the claim as stated>", "kind": "date|number|attribution|quote|event|other", "query": "<a neutral English web search that would verify it>"}]}. "said" must be copied word for word from the line, in its original language.',
+    'You find checkable factual claims in a video: its narration, captions burned into the picture, and what the footage presents as real. Skip greetings, opinions and descriptions of style. One claim per distinct fact: when several lines describe the same event, pick the clearest line once; a caption that only names the place or subject of an event shown in the footage belongs to that event, not a claim of its own. Ordinary scene-setting ("a bird stands on grass") is not a claim. Return JSON only: {"claims":[{"sentence": <index>, "said": "<the claim as stated>", "kind": "date|number|attribution|quote|event|other", "query": "<a neutral English web search that would verify it>"}]}. "said" must be copied word for word from the line, in its original language.',
     numbered,
   );
   // The model only points at sentences; timing and wording always come from the transcript.
@@ -120,7 +120,7 @@ const ruling = z.object({
 export async function judge(c: Found, evidence: Evidence[]): Promise<Claim> {
   const numbered = evidence.map((e, i) => `[${i}] (${e.agent}, ${e.url}) ${e.quote}`).join("\n");
   const raw = await chat(
-    'You are the Editor of a fact-check desk. Rule on the claim using ONLY the numbered evidence. Return JSON only: {"verdict": "contradicted|supported|disputed", "reason": "<one sentence>", "fix": "<replacement for the exact claimed words, same style as spoken, so it reads naturally inside the full sentence; empty if supported>", "cites": [<evidence numbers you relied on>]}',
+    'You are the Editor of a fact-check desk. Rule on the claim using ONLY the numbered evidence. Weigh sources by reliability: the subject\'s official site, primary records and established references outweigh blogs and old news copy, and a source whose own text is inconsistent (a date that clashes with other dates on the same page) is a typo, not a real conflict. An approximate claim ("about", "around", "nearly") is supported when the reliable figure is within roughly 10%. Use "disputed" only when reliable sources genuinely disagree or the evidence does not settle the claim. Return JSON only: {"verdict": "contradicted|supported|disputed", "reason": "<one sentence>", "fix": "<replacement for the exact claimed words, same style as spoken, so it reads naturally inside the full sentence; empty if supported>", "cites": [<evidence numbers you relied on>]}',
     `Full sentence: ${c.sentence}\nClaimed words: ${c.said}\n\nEvidence:\n${numbered || "(none)"}`,
   );
   const r = ruling.parse(parseJson(raw));
