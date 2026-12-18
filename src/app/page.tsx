@@ -23,6 +23,7 @@ import {
   type DeskClaim,
 } from "@/desk/library";
 import { FALLBACK_PROGRAM } from "@/desk/fallback";
+import { MAX_SECONDS, prepareClip, type Prepared } from "@/desk/clip";
 import recorded from "@/generated/runs/paris-tour.json";
 import { patchCue, toVtt } from "@/desk/vtt";
 import type { AgentEvent, Claim, Receipt } from "@/pipeline/types";
@@ -98,6 +99,9 @@ export default function Home() {
   const [duration, setDuration] = useState(0);
   const [clip, setClip] = useState("paris-tour");
   const [rec, setRec] = useState(recorded);
+  // A visitor's own clip: it plays from this device; only frames and speech go to the agents.
+  const [own, setOwn] = useState<Prepared | null>(null);
+  const [ownError, setOwnError] = useState("");
   useEffect(() => {
     const name =
       process.env.NEXT_PUBLIC_EVAL === "1" &&
@@ -108,7 +112,8 @@ export default function Home() {
       .then((r) => (setRec(r), setClip(name)));
   }, []);
   const src =
-    clip === "paris-tour" ? "/demo/paris-tour.mp4" : `/eval/${clip}.mp4`;
+    own?.url ??
+    (clip === "paris-tour" ? "/demo/paris-tour.mp4" : `/eval/${clip}.mp4`);
   const recordedLabel =
     new Date(rec.recordedAt).toUTCString().slice(5, 22) + " UTC";
   const recordedDay = new Date(rec.recordedAt).toUTCString().slice(5, 16);
@@ -165,8 +170,7 @@ export default function Home() {
     }
   }
 
-  async function live() {
-    const res = await fetch("/api/analyze?clip=paris-tour");
+  async function live(res: Response) {
     if (!res.ok || !res.body)
       throw new Error((await res.json()).error ?? `HTTP ${res.status}`);
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -181,7 +185,19 @@ export default function Home() {
     }
   }
 
-  async function start() {
+  async function chooseClip(file: File | undefined) {
+    if (!file) return;
+    setOwnError("");
+    try {
+      const prepared = await prepareClip(file);
+      setOwn(prepared);
+      await start(prepared);
+    } catch (e) {
+      setOwnError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function start(mine: Prepared | null = own) {
     setLines([]);
     setReceipts([]);
     setClaims([]);
@@ -194,9 +210,17 @@ export default function Home() {
     setStage("running");
     setRun((n) => n + 1);
     try {
-      await (new URLSearchParams(location.search).get("live") === "1"
-        ? live()
-        : replay());
+      await (mine
+        ? live(
+            await fetch("/api/check", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(mine.body),
+            }),
+          )
+        : new URLSearchParams(location.search).get("live") === "1"
+          ? live(await fetch("/api/analyze?clip=paris-tour"))
+          : replay());
       setStage("done");
     } catch (err) {
       setLines((l) => [
@@ -308,10 +332,10 @@ export default function Home() {
           : name === "Architect" && !finished
             ? "Layout in place, fills in as verdicts land"
             : perClaim
-            ? status === "done"
-              ? `${claimTotal} of ${claimTotal} claims`
-              : `${verb[name]} · ${touched(name)} of ${claimTotal}`
-            : readable(last ?? "");
+              ? status === "done"
+                ? `${claimTotal} of ${claimTotal} claims`
+                : `${verb[name]} · ${touched(name)} of ${claimTotal}`
+              : readable(last ?? "");
     return { status, note };
   };
   /** What is happening to one claim right now, from its agents' latest lines. */
@@ -360,8 +384,14 @@ export default function Home() {
         className="replay-pill"
         title="Visitors replay a real recorded run in the browser, so no new searches are paid for."
       >
-        <span className="long">Replay of a real run · {recordedLabel}</span>
-        <span className="short">Replay · {recordedDay}</span>
+        <span className="long">
+          {own
+            ? "Live check of your clip"
+            : `Replay of a real run · ${recordedLabel}`}
+        </span>
+        <span className="short">
+          {own ? "Live check" : `Replay · ${recordedDay}`}
+        </span>
       </span>
     </header>
   );
@@ -387,9 +417,11 @@ export default function Home() {
       </video>
       <figcaption>
         <span>
-          {clip === "paris-tour"
-            ? "Sample clip · paris-tour.mp4"
-            : "Viral clip under test"}
+          {own
+            ? "Your clip · stays on this device"
+            : clip === "paris-tour"
+              ? "Sample clip · paris-tour.mp4"
+              : "Viral clip under test"}
         </span>
         <span>{duration ? timecode(duration) : ""}</span>
       </figcaption>
@@ -408,13 +440,29 @@ export default function Home() {
           </p>
           {player}
           <div className="start">
-            <button className="btn primary large" onClick={start}>
+            <button className="btn primary large" onClick={() => start(null)}>
               Check this video
             </button>
+            <label className="btn ghost large upload">
+              Check your own clip
+              <input
+                type="file"
+                accept="video/*"
+                className="visually-hidden"
+                onChange={(e) => chooseClip(e.target.files?.[0])}
+              />
+            </label>
             <p className="helper">
-              Replays a real run recorded {recordedLabel}. Nothing new is
-              fetched or paid for.
+              The sample replays a real run recorded {recordedLabel}; nothing
+              new is paid for. Your own clip (up to {MAX_SECONDS} s) runs the
+              agents live: it plays only on this device, and just 6 frames and
+              its sound are sent to check it.
             </p>
+            {ownError && (
+              <p className="helper error" role="alert">
+                {ownError}
+              </p>
+            )}
           </div>
           <section className="how" aria-label="The agents">
             <h2>The desk</h2>
@@ -470,7 +518,7 @@ export default function Home() {
                   )}
                 </div>
                 <div className="summary-actions">
-                  <button className="btn ghost" onClick={start}>
+                  <button className="btn ghost" onClick={() => start()}>
                     <RotateCcw size={14} aria-hidden /> Run again
                   </button>
                   {/* No narration means no subtitles to hand over. */}
@@ -573,7 +621,8 @@ export default function Home() {
                   })}
                   {step[0] === "Architect" && (
                     <p className="step-note">
-                      Plans the desk from the claims found, while Trace and Devil check them
+                      Plans the desk from the claims found, while Trace and
+                      Devil check them
                     </p>
                   )}
                 </li>

@@ -4,7 +4,7 @@ import { architect, FALLBACK_PROGRAM } from "./architect";
 import { transcribe } from "./assembly";
 import { readScreen } from "./eye";
 import { Budget } from "./budget";
-import type { AgentEvent, Claim, Receipt } from "./types";
+import type { AgentEvent, Claim, Receipt, Sentence } from "./types";
 
 /** Only these files can be analysed; the name never becomes a path by itself. */
 export const CLIPS: Record<string, { file: string; title: string }> = {
@@ -22,17 +22,25 @@ export const RUN_BUDGET = 0.1;
 export async function analyze(clip: string, send: (e: AgentEvent) => void) {
   const source = Object.hasOwn(CLIPS, clip) ? CLIPS[clip] : undefined;
   if (!source) throw new Error("Unknown clip");
+  const file = join(process.cwd(), source.file);
+  return analyzeMedia({ title: source.title, hear: () => transcribe(file), see: () => readScreen(file) }, send);
+}
+
+type Heard = { sentences: Sentence[]; hit: boolean };
+/** A clip as the agents need it: its speech and its picture, from a local file or from an upload. */
+export type Media = { title: string; hear: () => Promise<Heard>; see: () => Promise<Heard> };
+
+export async function analyzeMedia(source: Media, send: (e: AgentEvent) => void) {
   const budget = new Budget(RUN_BUDGET);
   const log = (agent: string, text: string) => send({ type: "log", agent, text });
   const onReceipt = (receipt: Receipt) => send({ type: "receipt", receipt });
 
-  const file = join(process.cwd(), source.file);
-  log("Ear", "Listening to the narration…");
+  log("Ear", "Listening to the speech…");
   log("Eye", "Reading captions and footage…");
   const [heard, seen] = await Promise.all([
-    transcribe(file),
+    source.hear(),
     // Reading the picture is extra; a failure leaves the narration to stand alone.
-    readScreen(file).catch((e) => {
+    source.see().catch((e) => {
       log("Eye", `Could not read the picture (${e instanceof Error ? e.message : e})`);
       return { sentences: [], hit: false };
     }),
