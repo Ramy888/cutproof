@@ -33,14 +33,26 @@ const waitDone = async () => {
 };
 const top = () => b.evaluate("window.scrollTo({top:0,behavior:'smooth'})");
 
-// Part 1: the sample clip, end to end
-await play(0);
+// Cold open: the finished desk first, so the first seconds show what it does
+await b.evaluate("document.querySelector('.start .btn.primary').click()");
+await waitDone();
+await b.evaluate("(()=>{const v=document.querySelector('video');v.muted=true;v.currentTime=2.2;v.play()})()");
+await sleep(500);
 await b.startRec();
+await caption("This travel clip makes three false claims. Seven AI agents found them all, with sources.");
+await sleep(3500);
+b.pause();
+await b.goto(URL_, 4000);
+await play(0);
+await b.resume();
+
+// Part 1: the sample clip, end to end
 await caption("A travel clip makes five claims about the Eiffel Tower, spoken and on screen. Which are wrong?");
 await sleep(4500);
 await caption("CUTPROOF: seven AI agents fact-check every claim in a video, and you approve each fix.");
 await sleep(3500);
-await click(".start .btn.primary");
+await b.moveTo(await at(".start .btn.primary"));
+await b.evaluate("document.querySelector('.start .btn.primary').click()");
 await sleep(400);
 await play(0);
 await caption("Ear transcribes the speech · Eye reads captions and footage · Claims picks the checkable facts");
